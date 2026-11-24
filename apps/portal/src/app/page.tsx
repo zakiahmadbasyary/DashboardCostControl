@@ -529,7 +529,7 @@ export default function PortalHomePage() {
                   return (
                     <div
                       key={cat.id}
-                      className="bg-white border border-[#DDE5DF] rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#CBE0D1] transition-all group"
+                      className="bg-white border border-[#DDE5DF] border-t-4 border-t-[#16823B] rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#CBE0D1] transition-all group"
                     >
                       <div>
                         {/* Header Box: Icon & Badge */}
@@ -678,7 +678,7 @@ export default function PortalHomePage() {
                 return (
                   <div
                     key={dash.id}
-                    className={`bg-white border border-[#DDE5DF] rounded-2xl p-6 flex flex-col justify-between shadow-2xs transition-all ${
+                    className={`bg-white border border-[#DDE5DF] border-t-4 border-t-[#16823B] rounded-2xl p-6 flex flex-col justify-between shadow-2xs transition-all ${
                       !dash.isHosted
                         ? "bg-slate-50/50"
                         : "hover:shadow-md hover:border-[#CBE0D1] group"

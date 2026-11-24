@@ -970,7 +970,7 @@ export default function AdminDashboardPage() {
                     return (
                       <div
                         key={cat.id}
-                        className="bg-white border border-[#DDE5DF] rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#CBE0D1] transition-all group"
+                        className="bg-white border border-[#DDE5DF] border-t-4 border-t-[#16823B] rounded-2xl p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#CBE0D1] transition-all group"
                       >
                         <div>
                           {/* Header Box: Icon & Badge Akses */}
@@ -1131,7 +1131,7 @@ export default function AdminDashboardPage() {
                     return (
                       <div
                         key={dash.code}
-                        className={`bg-white border border-[#DDE5DF] rounded-2xl p-6 flex flex-col justify-between shadow-2xs transition-all ${
+                        className={`bg-white border border-[#DDE5DF] border-t-4 border-t-[#16823B] rounded-2xl p-6 flex flex-col justify-between shadow-2xs transition-all ${
                           !isHosted
                             ? "bg-slate-50/50 border-slate-200 opacity-80"
                             : !hasAccess
