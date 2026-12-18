@@ -66,7 +66,7 @@ export default function DashboardSulamPage() {
   // Helper smooth scroll dengan memperhitungkan offset sticky header di atas
   const scrollToElement = useCallback((ref: React.RefObject<HTMLDivElement | null>) => {
     if (typeof window === "undefined" || !ref.current) return;
-    const yOffset = -110; // offset ruang bebas di bawah sticky filter
+    const yOffset = -195; // offset ruang bebas di bawah header + pill bar + sticky filter
     const y = ref.current.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) + yOffset;
     window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }, []);
@@ -191,8 +191,8 @@ export default function DashboardSulamPage() {
         {/* ========================================================= */}
         {activeTab === "antar-pg" && (
           <div className="space-y-4">
-            {/* ── STICKY / FREEZE MAIN FILTER SECTION (CAPEX STYLE) ── */}
-            <section className="sticky top-16 sm:top-20 z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
+            {/* ── STICKY / FREEZE MAIN FILTER SECTION (TEPAT DI BAWAH PILL BAR) ── */}
+            <section className="sticky top-[110px] sm:top-[126px] z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
               <SulamMainFilters
                 selectedIndicator={selectedIndicator}
                 onSelectIndicator={setSelectedIndicator}
@@ -229,8 +229,8 @@ export default function DashboardSulamPage() {
         {/* ========================================================= */}
         {activeTab === "antar-wilayah" && (
           <div className="space-y-4">
-            {/* ── STICKY / FREEZE MAIN FILTER SECTION (CAPEX STYLE: BULAN & TAHUN) ── */}
-            <section className="sticky top-16 sm:top-20 z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
+            {/* ── STICKY / FREEZE MAIN FILTER SECTION (BULAN & TAHUN, DI BAWAH PILL BAR) ── */}
+            <section className="sticky top-[110px] sm:top-[126px] z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
               <WilayahMainFilters
                 selectedMonth={selectedMonth}
                 onMonthChange={(m) => {
@@ -307,7 +307,7 @@ export default function DashboardSulamPage() {
                   />
 
                   {/* 4. Grafik Analisa Bulanan per Lokasi (Click Action dari Tabel Lokasi & Klik Bar Bulan) */}
-                  <div ref={locationChartRef} id="section-location-monthly-chart" className="scroll-mt-28">
+                  <div ref={locationChartRef} id="section-location-monthly-chart" className="scroll-mt-44 sm:scroll-mt-52">
                     <LocationMonthlyChart
                       selectedLocation={selectedLocation}
                       selectedYear={selectedYear}
@@ -319,7 +319,7 @@ export default function DashboardSulamPage() {
                   </div>
 
                   {/* 5. Analisa Mandor (Rekap Bulanan di Kiri & Histori Harian di Kanan) */}
-                  <div ref={mandorSectionRef} id="section-mandor-analysis" className="scroll-mt-28">
+                  <div ref={mandorSectionRef} id="section-mandor-analysis" className="scroll-mt-44 sm:scroll-mt-52">
                     <MandorAnalysisSection
                       selectedLocation={selectedLocation}
                       onResetLocation={() => setSelectedLocation(null)}

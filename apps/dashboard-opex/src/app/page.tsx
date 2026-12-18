@@ -327,8 +327,8 @@ export default function DashboardOpexPage() {
 
       {/* ── 2. MAIN DASHBOARD CONTENT ── */}
       <main className="flex-1 w-full md:w-[calc(100%-4rem)] md:ml-16 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
-        {/* Section 4: Main Filter (Periode Bulan) - Freeze / Sticky */}
-        <section className="sticky top-16 sm:top-20 z-20 bg-[#F7F9F7]/95 backdrop-blur-xs">
+        {/* Section 4: Main Filter (Periode Bulan) - Freeze / Sticky tepat di bawah Pill Bar */}
+        <section className="sticky top-[110px] sm:top-[126px] z-20 bg-[#F7F9F7]/95 backdrop-blur-xs">
           <OpexMainFilter
             periods={periods}
             selectedPeriod={selectedPeriod}
@@ -338,7 +338,7 @@ export default function DashboardOpexPage() {
         </section>
 
         {/* Section 5.1: Summary Overhead PG1 — Grafik Actual vs Budget per Bulan */}
-        <div id="section-overview-pg1" className="scroll-mt-24 sm:scroll-mt-28">
+        <div id="section-overview-pg1" className="scroll-mt-44 sm:scroll-mt-48">
           <SummaryMonthlyChart
             data={monthlyChartData}
             totalActual={totalActual}
@@ -351,7 +351,7 @@ export default function DashboardOpexPage() {
         </div>
 
         {/* Section 5.2: Dua Tabel Cost Center PG1 Berdampingan */}
-        <div id="section-cost-center-table" className="scroll-mt-24 sm:scroll-mt-28">
+        <div id="section-cost-center-table" className="scroll-mt-44 sm:scroll-mt-48">
           <CostCenterTables
             data={costCenters}
             selectedCostCenter={selectedCostCenter}
@@ -362,7 +362,7 @@ export default function DashboardOpexPage() {
         </div>
 
         {/* Section 6: Detail Cost Element (Dua Card Berdampingan: CE2 di Kiri, Aktivitas di Kanan) */}
-        <section id="section-cost-element-activity" className="space-y-3 scroll-mt-24 sm:scroll-mt-28">
+        <section id="section-cost-element-activity" className="space-y-3 scroll-mt-44 sm:scroll-mt-48">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-extrabold text-[#17231B] uppercase tracking-wider flex items-center gap-2">
@@ -401,7 +401,7 @@ export default function DashboardOpexPage() {
         </section>
 
         {/* Section 7: Trend & Komparasi Cost Element Antar PG (Satu Card Kanan-Kiri) */}
-        <section id="section-trend-pg-tables" className="pt-2 scroll-mt-24 sm:scroll-mt-28">
+        <section id="section-trend-pg-tables" className="pt-2 scroll-mt-44 sm:scroll-mt-48">
           <TrendPgChart
             data={trendMonthly}
             ce2List={ce2MasterList}

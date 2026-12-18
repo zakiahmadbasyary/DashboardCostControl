@@ -272,8 +272,8 @@ export default function DashboardCapexPage() {
 
       {/* ── MAIN CONTENT ── */}
       <main className="w-full md:w-[calc(100%-4rem)] md:ml-16 px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col gap-2.5 sm:gap-3 flex-1">
-        {/* ── MAIN FILTER SECTION (Sticky / Freeze like WIP) ── */}
-        <section className="sticky top-16 sm:top-20 z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
+        {/* ── MAIN FILTER SECTION (Sticky / Freeze tepat di bawah Pill Bar) ── */}
+        <section className="sticky top-[110px] sm:top-[126px] z-20 bg-[#F7F9F7] py-1" suppressHydrationWarning>
           <CapexMainFilters
             kategoris={kategoris}
             costCenters={costCenters}
@@ -285,7 +285,7 @@ export default function DashboardCapexPage() {
         </section>
 
         {/* ── CARD BARU: GRAFIK ANALISIS STATUS & KATEGORI CAPEX (INTERAKTIF FILTER) ── */}
-        <section id="section-data-capex" className="scroll-mt-24 sm:scroll-mt-28">
+        <section id="section-data-capex" className="scroll-mt-44 sm:scroll-mt-52">
           <CapexAnalyticsChartsCard
             items={capexList}
             globalItems={allCapexList.length > 0 ? allCapexList : capexList}
@@ -344,7 +344,7 @@ export default function DashboardCapexPage() {
         </section>
 
         {/* ── 4. AREA USER APPROVER (DUA CARD KIRI & KANAN, INDEPENDEN DARI FILTER) ── */}
-        <div id="section-pending-approver" className="pt-2 sm:pt-3 scroll-mt-24 sm:scroll-mt-28">
+        <div id="section-pending-approver" className="pt-2 sm:pt-3 scroll-mt-44 sm:scroll-mt-52">
           <UserApproverSection
             approvers={approvers}
             loading={loadingApprovers}

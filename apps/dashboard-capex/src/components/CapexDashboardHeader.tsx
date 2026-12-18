@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { getDashboardNavConfig } from "@dashboard/shared-ui";
+import { getDashboardNavConfig, PublicNavTabs } from "@dashboard/shared-ui";
 import {
   LayoutGrid,
   ShieldCheck,
@@ -276,47 +276,6 @@ export default function CapexDashboardHeader({
               </div>
             </a>
 
-            {/* Center Sub-Menu Navigation: Data CAPEX & Pending Approver */}
-            {onSelectSection && (
-              <div className="hidden md:flex items-center gap-1 bg-[#F8FAF9] border border-[#DDE5DF] p-1 rounded-xl shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => onSelectSection("capex")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer select-none ${
-                    activeSection === "capex"
-                      ? "bg-white text-[#16823B] font-bold shadow-xs border border-[#CBE0D1]"
-                      : "text-[#5F6B63] hover:text-[#17231B] hover:bg-white/60 font-semibold border border-transparent"
-                  }`}
-                  title="Direct ke Informasi & Tracking Data CAPEX"
-                >
-                  <Layers
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      activeSection === "capex" ? "text-[#16823B]" : "text-[#89938D]"
-                    }`}
-                  />
-                  <span>Data CAPEX</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onSelectSection("approver")}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer select-none ${
-                    activeSection === "approver"
-                      ? "bg-white text-[#16823B] font-bold shadow-xs border border-[#CBE0D1]"
-                      : "text-[#5F6B63] hover:text-[#17231B] hover:bg-white/60 font-semibold border border-transparent"
-                  }`}
-                  title="Direct ke Daftar Pending Approver"
-                >
-                  <UserCheck
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      activeSection === "approver" ? "text-[#16823B]" : "text-[#89938D]"
-                    }`}
-                  />
-                  <span>Pending Approver</span>
-                </button>
-              </div>
-            )}
-
             {/* Right Action Buttons */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <a
@@ -359,47 +318,6 @@ export default function CapexDashboardHeader({
         {/* Mobile Dropdown Menu (Under Navbar, khusus 3 Modul Overhead) */}
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-[#DDE5DF] bg-white px-3 sm:px-4 py-3.5 space-y-3 shadow-lg max-h-[80vh] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
-            {/* Mobile Sub-Menu Buttons */}
-            {onSelectSection && (
-              <div className="space-y-1.5 pb-2 border-b border-[#EAEFEB]">
-                <div className="text-[10px] font-bold text-[#89938D] uppercase tracking-wider px-1">
-                  Navigasi Halaman CAPEX
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectSection("capex");
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-                      activeSection === "capex"
-                        ? "bg-[#16823B] text-white border-[#16823B] shadow-xs"
-                        : "bg-[#F8FAF9] text-[#17231B] border-[#DDE5DF]"
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Data CAPEX</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectSection("approver");
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-                      activeSection === "approver"
-                        ? "bg-[#16823B] text-white border-[#16823B] shadow-xs"
-                        : "bg-[#F8FAF9] text-[#17231B] border-[#DDE5DF]"
-                    }`}
-                  >
-                    <UserCheck className="w-3.5 h-3.5" />
-                    <span>Pending Approver</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
             <div className="w-full space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-[#5F6B63] uppercase tracking-wider px-1">
                 <span>Modul Overhead & Fasilitas</span>
@@ -487,6 +405,31 @@ export default function CapexDashboardHeader({
           </div>
         )}
       </header>
+
+      {/* ========================================================= */}
+      {/* 2B. STICKY PILL BAR NAVIGATION (Data CAPEX & Approver)    */}
+      {/* ========================================================= */}
+      {onSelectSection && (
+        <PublicNavTabs
+          ariaLabel="Navigasi Halaman CAPEX"
+          activeKey={activeSection}
+          onSelectTab={(key) => onSelectSection(key as CapexSectionTab)}
+          tabs={[
+            {
+              key: "capex",
+              label: "Data CAPEX",
+              icon: Layers,
+              title: "Direct ke Informasi & Tracking Data CAPEX",
+            },
+            {
+              key: "approver",
+              label: "Pending Approver",
+              icon: UserCheck,
+              title: "Direct ke Daftar Pending Approver",
+            },
+          ]}
+        />
+      )}
 
       {/* ========================================================= */}
       {/* 3. BACKDROP OVERLAY (Desktop only)                        */}
