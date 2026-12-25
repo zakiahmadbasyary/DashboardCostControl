@@ -20,13 +20,12 @@ import {
   Globe,
   Menu,
   X,
-  Citrus,
   Leaf,
   Layers,
   ChevronRight,
 } from "lucide-react";
 
-type CategoryId = "nanas" | "pepaya" | "othercrop" | "bibit" | "overhead";
+type CategoryId = "nanas" | "othercrop" | "bibit" | "overhead";
 
 interface CategoryMeta {
   id: CategoryId;
@@ -71,11 +70,10 @@ export default function PortalHomePage() {
     adminUrl,
   } = getDashboardNavConfig();
 
-  const pepayaBaseUrl = process.env.NEXT_PUBLIC_PEPAYA_URL || "http://localhost:3011";
   const otherCropBaseUrl = process.env.NEXT_PUBLIC_OTHER_CROP_URL || "http://localhost:3012";
   const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
 
-  // Data 5 Kategori (Portal 1)
+  // Data 4 Kategori (Tahap 1)
   const categories: CategoryMeta[] = [
     {
       id: "nanas",
@@ -87,17 +85,6 @@ export default function PortalHomePage() {
       badge: "6 Modul (5 Aktif)",
       totalModules: 6,
       activeModules: 5,
-    },
-    {
-      id: "pepaya",
-      name: "Pepaya",
-      subtitle: "Perkebunan Pepaya PG 1",
-      description:
-        "Pengawasan biaya operasional pemeliharaan (WIP), kalkulasi HPP panen, dan evaluasi penyulaman tanaman pada kebun pepaya.",
-      icon: Citrus,
-      badge: "3 Modul (Tahap Pembuatan)",
-      totalModules: 3,
-      activeModules: 0,
     },
     {
       id: "othercrop",
@@ -113,12 +100,12 @@ export default function PortalHomePage() {
     {
       id: "bibit",
       name: "Bibit",
-      subtitle: "Divisi Nursery & Storing Bibit",
+      subtitle: "Divisi Sucker & Nursery Bibit",
       description:
-        "Pengendalian biaya WIP dan HPP bibit anakan (sucker) serta pengawasan biaya penyimpanan dan pemeliharaan fasilitas storing bibit.",
+        "Monitoring biaya WIP dan perhitungan HPP untuk bibit anakan (Sucker) serta pembibitan terpadu (Nursery).",
       icon: Layers,
-      badge: "4 Modul (Tahap Pembuatan)",
-      totalModules: 4,
+      badge: "2 Modul (Tahap Pembuatan)",
+      totalModules: 2,
       activeModules: 0,
     },
     {
@@ -134,7 +121,7 @@ export default function PortalHomePage() {
     },
   ];
 
-  // Data 19 Modul (Portal 2 per Kategori)
+  // Data Modul per Kategori (Tahap 2)
   const categoryModules: Record<CategoryId, DashboardModule[]> = {
     nanas: [
       {
@@ -204,41 +191,6 @@ export default function PortalHomePage() {
         isHosted: true,
       },
     ],
-    pepaya: [
-      {
-        id: "pepaya-wip",
-        name: "WIP",
-        subtitle: "Work In Process Pepaya",
-        description:
-          "Monitoring biaya perawatan dan aktivitas Work In Process untuk kebun pepaya PG1.",
-        url: `${pepayaBaseUrl}/wip`,
-        icon: LineChart,
-        badge: "Cost Control",
-        isHosted: false,
-      },
-      {
-        id: "pepaya-hpp",
-        name: "HPP",
-        subtitle: "Harga Pokok Produksi Pepaya",
-        description:
-          "Analisis Harga Pokok Produksi akhir dan evaluasi efisiensi biaya panen perkebunan pepaya.",
-        url: `${pepayaBaseUrl}/hpp`,
-        icon: Banknote,
-        badge: "Produksi",
-        isHosted: false,
-      },
-      {
-        id: "pepaya-sulam",
-        name: "Evaluasi Sulam",
-        subtitle: "Penyulaman Kebun Pepaya",
-        description:
-          "Evaluasi efektivitas penggunaan bibit sulam dan biaya aktivitas penyulaman kebun pepaya.",
-        url: `${pepayaBaseUrl}/sulam`,
-        icon: Sprout,
-        badge: "Pemeliharaan",
-        isHosted: false,
-      },
-    ],
     othercrop: [
       {
         id: "othercrop-wip",
@@ -276,47 +228,25 @@ export default function PortalHomePage() {
     ],
     bibit: [
       {
-        id: "bibit-wip-sucker",
-        name: "WIP Sucker",
-        subtitle: "Work In Process Sucker",
+        id: "bibit-sucker",
+        name: "Sucker",
+        subtitle: "WIP & HPP Bibit Sucker",
         description:
-          "Pengendalian biaya penyediaan, persiapan, dan perawatan bibit anakan (sucker).",
-        url: `${bibitBaseUrl}/wip-sucker`,
-        icon: LineChart,
+          "Monitoring biaya penyediaan, sortasi, dan perawatan bibit sucker (WIP) serta perhitungan harga pokok per batang bibit siap tanam (HPP).",
+        url: `${bibitBaseUrl}/sucker`,
+        icon: Sprout,
         badge: "Pembibitan",
         isHosted: false,
       },
       {
-        id: "bibit-hpp-sucker",
-        name: "HPP Sucker",
-        subtitle: "Harga Pokok Produksi Sucker",
+        id: "bibit-nursery",
+        name: "Nursery",
+        subtitle: "WIP & HPP Nursery Bibit",
         description:
-          "Perhitungan harga pokok per batang bibit sucker siap tanam ke areal perkebunan.",
-        url: `${bibitBaseUrl}/hpp-sucker`,
-        icon: Banknote,
-        badge: "Biaya Bibit",
-        isHosted: false,
-      },
-      {
-        id: "bibit-wip-storing",
-        name: "WIP Storing",
-        subtitle: "Work In Process Storing",
-        description:
-          "Monitoring biaya penyimpanan, karantina, dan pemeliharaan bibit selama masa storing.",
-        url: `${bibitBaseUrl}/wip-storing`,
-        icon: Boxes,
-        badge: "Penyimpanan",
-        isHosted: false,
-      },
-      {
-        id: "bibit-hpp-storing",
-        name: "HPP Storing",
-        subtitle: "Harga Pokok Storing Bibit",
-        description:
-          "Analisis total biaya penyimpanan dan penanganan bibit sebelum didistribusikan.",
-        url: `${bibitBaseUrl}/hpp-storing`,
-        icon: Banknote,
-        badge: "Biaya Bibit",
+          "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta perhitungan harga pokok bibit siap tanam (HPP).",
+        url: `${bibitBaseUrl}/nursery`,
+        icon: Leaf,
+        badge: "Nursery",
         isHosted: false,
       },
     ],
@@ -518,11 +448,11 @@ export default function PortalHomePage() {
                   </p>
                 </div>
                 <span className="text-xs font-bold text-[#16823B] bg-[#EAF3EC] px-3 py-1 rounded-full border border-[#CBE0D1] hidden sm:inline-block">
-                  5 Kategori Komoditas
+                  4 Kategori Komoditas
                 </span>
               </div>
 
-              {/* Grid 5 Kategori */}
+              {/* Grid 4 Kategori */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {categories.map((cat) => {
                   const IconComp = cat.icon;
