@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { getDashboardNavConfig } from "@dashboard/shared-ui";
+import { getDashboardNavConfig, PublicNavTabs } from "@dashboard/shared-ui";
 import {
   LayoutGrid,
   ShieldCheck,
@@ -13,12 +13,27 @@ import {
   Sprout,
   Leaf,
   Layers,
+  Activity,
+  Banknote,
+  Calendar,
 } from "lucide-react";
+import { formatDateIndo } from "@/lib/formatters";
 
-export default function DashboardHeader() {
+export type NurserySubMenu = "wip" | "hpp";
+
+interface DashboardHeaderProps {
+  activeSection?: NurserySubMenu;
+  onSelectSection?: (section: NurserySubMenu) => void;
+}
+
+export default function DashboardHeader({
+  activeSection = "wip",
+  onSelectSection,
+}: DashboardHeaderProps = {}) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   const { portalUrl, adminUrl, nurseryUrl } = getDashboardNavConfig();
   const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
@@ -47,6 +62,26 @@ export default function DashboardHeader() {
     },
   ];
 
+  // Fetch last update sesuai tab aktif (WIP / HPP)
+  useEffect(() => {
+    let isMounted = true;
+    const endpoint =
+      activeSection === "hpp" ? "/api/hpp/last-update" : "/api/dashboard/last-update";
+    fetch(endpoint, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted) {
+          setLastUpdated(json?.success && json.lastUpdated ? json.lastUpdated : null);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setLastUpdated(null);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [activeSection]);
+
   // Handle ESC key & lock body scroll when desktop expanded sidebar is open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -69,7 +104,6 @@ export default function DashboardHeader() {
     };
   }, [sidebarOpen]);
 
-  // Filter items by search query (khusus 2 modul Bibit)
   const filteredNavItems = bibitNavItems.filter((item) => {
     if (!searchQuery.trim()) return true;
     const query = searchQuery.toLowerCase();
@@ -90,7 +124,6 @@ export default function DashboardHeader() {
         aria-label="Mini Sidebar Menu Modul Bibit"
       >
         <div className="w-full flex flex-col items-center">
-          {/* Hamburger Button */}
           <div className="relative group w-full flex justify-center">
             <button
               onClick={() => setSidebarOpen((prev) => !prev)}
@@ -102,7 +135,6 @@ export default function DashboardHeader() {
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Tooltip for Hamburger */}
             <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-2 bg-[#17231B] text-white rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-[90] whitespace-nowrap border border-gray-700/60 flex items-center gap-2">
               <span className="font-bold text-xs text-white">Modul Bibit</span>
               <span className="text-[10px] text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded font-medium">
@@ -112,10 +144,8 @@ export default function DashboardHeader() {
             </div>
           </div>
 
-          {/* Divider */}
           <div className="w-8 h-px bg-[#EAEFEB] my-3" />
 
-          {/* Vertical Module Icons List (Khusus 2 Modul Bibit) */}
           <div className="w-full flex flex-col items-center gap-2 py-1 px-2 overflow-visible">
             {bibitNavItems.map((item) => {
               const isActive = item.key === "bibit_nursery";
@@ -127,9 +157,7 @@ export default function DashboardHeader() {
                   <a
                     href={isHosted ? item.url : undefined}
                     onClick={(e) => {
-                      if (!isHosted) {
-                        e.preventDefault();
-                      }
+                      if (!isHosted) e.preventDefault();
                     }}
                     className={`w-10 h-10 rounded-xl flex items-center justify-center relative transition-all duration-150 ${
                       isActive
@@ -141,14 +169,11 @@ export default function DashboardHeader() {
                     aria-label={item.label}
                   >
                     <IconComponent className="w-5 h-5 shrink-0" />
-
-                    {/* Active left indicator pill */}
                     {isActive && (
                       <span className="absolute -left-2 w-1 h-5 bg-[#16823B] rounded-r-full" />
                     )}
                   </a>
 
-                  {/* Floating Rich Tooltip */}
                   <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-3 py-2 bg-[#17231B] text-white rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 z-[90] min-w-[210px] max-w-[260px] flex flex-col gap-1 border border-gray-700/60 drop-shadow-xl">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex flex-col">
@@ -192,7 +217,6 @@ export default function DashboardHeader() {
       <header className="sticky top-0 z-40 bg-white border-b border-[#DDE5DF] shadow-2xs w-full font-sans">
         <div className="w-full md:w-[calc(100%-4rem)] md:ml-16 px-4 sm:px-6 lg:px-8">
           <div className="h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-            {/* Brand Logo & Title */}
             <a
               href={portalUrl}
               className="flex items-center gap-2 sm:gap-3.5 shrink-0 py-1 group focus:outline-none min-w-0"
@@ -215,12 +239,21 @@ export default function DashboardHeader() {
                   </span>
                 </div>
                 <span className="text-[11px] sm:text-xs text-[#5F6B63] hidden sm:block font-medium leading-tight mt-0.5">
-                  Cost Control • Divisi Sucker &amp; Nursery Bibit
+                  Cost Control • {activeSection === "hpp" ? "HPP Nursery Bibit" : "WIP Nursery Bibit"}
                 </span>
+                {lastUpdated && (
+                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#65736B] font-medium leading-tight mt-0.5 truncate">
+                    <Calendar className="w-3 h-3 text-[#16823B] shrink-0" />
+                    <span className="hidden sm:inline">Terakhir update:</span>
+                    <span className="sm:hidden">Update:</span>
+                    <span className="font-semibold text-[#2C3830]">
+                      {formatDateIndo(lastUpdated)}
+                    </span>
+                  </div>
+                )}
               </div>
             </a>
 
-            {/* Right Action Buttons */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <a
                 href={portalUrl}
@@ -240,7 +273,6 @@ export default function DashboardHeader() {
                 <span>Admin Pusat</span>
               </a>
 
-              {/* Hamburger Button for Mobile only (md:hidden) */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -259,9 +291,9 @@ export default function DashboardHeader() {
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu (Under Navbar, khusus 2 Modul Bibit) */}
+        {/* Mobile Dropdown Menu (khusus 2 Modul Bibit) */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#DDE5DF] bg-white px-3 sm:px-4 py-3.5 space-y-3 shadow-lg max-h-[80vh] overflow-y-auto animate-in slide-in-from-top-2 duration-150">
+          <div className="md:hidden border-t border-[#DDE5DF] bg-white px-3 sm:px-4 py-3.5 space-y-3 shadow-lg max-h-[80vh] overflow-y-auto">
             <div className="w-full space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-[#5F6B63] uppercase tracking-wider px-1">
                 <span>Modul Divisi Bibit</span>
@@ -332,7 +364,6 @@ export default function DashboardHeader() {
                 })}
               </div>
 
-              {/* Mobile Quick Links to Portal Utama & Admin */}
               <div className="pt-2 border-t border-[#EAEFEB] grid grid-cols-2 gap-2">
                 <a
                   href={portalUrl}
@@ -353,6 +384,31 @@ export default function DashboardHeader() {
           </div>
         )}
       </header>
+
+      {/* ========================================================= */}
+      {/* 2B. STICKY PILL BAR NAVIGATION (WIP Nursery | HPP Nursery) */}
+      {/* ========================================================= */}
+      {onSelectSection && (
+        <PublicNavTabs
+          ariaLabel="Navigasi Dashboard Nursery"
+          activeKey={activeSection}
+          onSelectTab={(key) => onSelectSection(key as NurserySubMenu)}
+          tabs={[
+            {
+              key: "wip",
+              label: "WIP Nursery",
+              icon: Activity,
+              title: "Monitoring Work In Process (WIP) Pembibitan Nursery",
+            },
+            {
+              key: "hpp",
+              label: "HPP Nursery",
+              icon: Banknote,
+              title: "Analisis Harga Pokok Produksi (HPP) Pembibitan Nursery",
+            },
+          ]}
+        />
+      )}
 
       {/* ========================================================= */}
       {/* 3. BACKDROP OVERLAY (Desktop only)                        */}
@@ -376,7 +432,6 @@ export default function DashboardHeader() {
         aria-modal="true"
         aria-label="Navigasi Menu Modul Bibit"
       >
-        {/* Header of Expanded Sidebar */}
         <div className="p-4 sm:p-5 border-b border-[#DDE5DF] flex items-center justify-between bg-[#F8FAF9]/80 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EAF3EC] border border-[#CBE0D1] flex items-center justify-center text-[#16823B] shrink-0">
@@ -407,7 +462,6 @@ export default function DashboardHeader() {
           </button>
         </div>
 
-        {/* Search Bar in Expanded Sidebar */}
         <div className="p-4 border-b border-[#EAEFEB] bg-white shrink-0">
           <div className="relative">
             <Search className="w-4 h-4 text-[#89938D] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -432,7 +486,6 @@ export default function DashboardHeader() {
           </div>
         </div>
 
-        {/* Scrollable Modul Bibit List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           <div className="flex items-center justify-between px-1 mb-1.5">
             <span className="text-[11px] font-bold text-[#89938D] uppercase tracking-wider">
@@ -443,102 +496,95 @@ export default function DashboardHeader() {
             </span>
           </div>
 
-          {filteredNavItems.length === 0 ? (
-            <div className="py-8 text-center text-[#89938D] text-xs">
-              Tidak ada modul yang cocok dengan &quot;{searchQuery}&quot;
-            </div>
-          ) : (
-            filteredNavItems.map((item) => {
-              const isActive = item.key === "bibit_nursery";
-              const isHosted = item.isHosted;
-              const IconComponent = item.icon;
+          {filteredNavItems.map((item) => {
+            const isActive = item.key === "bibit_nursery";
+            const isHosted = item.isHosted;
+            const IconComponent = item.icon;
 
-              if (!isHosted) {
-                return (
-                  <div
-                    key={item.key}
-                    className="p-3 rounded-xl border border-dashed border-gray-200 bg-gray-50/60 opacity-80 flex items-start gap-3 select-none"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-gray-100 text-gray-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <IconComponent className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div>
-                          <span className="text-xs sm:text-sm font-semibold text-gray-600 block">
-                            {item.label}
-                          </span>
-                          <span className="text-[10px] text-gray-400 block -mt-0.5">
-                            {item.subtitle}
-                          </span>
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] bg-amber-50 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 rounded-md font-medium shrink-0">
-                          <Wrench className="w-2.5 h-2.5 text-amber-600" />
-                          Pembuatan
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-gray-400 line-clamp-1 mt-1">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              }
-
+            if (!isHosted) {
               return (
-                <a
+                <div
                   key={item.key}
-                  href={item.url}
-                  onClick={() => setSidebarOpen(false)}
-                  className={`group p-3 rounded-xl border transition-all flex items-start gap-3 relative ${
-                    isActive
-                      ? "bg-[#EAF3EC] border-[#CBE0D1] text-[#16823B] shadow-2xs"
-                      : "bg-white border-[#EAEFEB] hover:border-[#16823B]/40 hover:bg-[#F8FAF9] text-[#2C3830]"
-                  }`}
+                  className="p-3 rounded-xl border border-dashed border-gray-200 bg-gray-50/60 opacity-80 flex items-start gap-3 select-none"
                 >
-                  <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                      isActive
-                        ? "bg-[#16823B] text-white shadow-xs"
-                        : "bg-[#F8FAF9] text-[#5F6B63] group-hover:bg-[#EAF3EC] group-hover:text-[#16823B]"
-                    }`}
-                  >
-                    <IconComponent className="w-4.5 h-4.5" />
+                  <div className="w-9 h-9 rounded-lg bg-gray-100 text-gray-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <IconComponent className="w-4 h-4" />
                   </div>
-
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1.5">
                       <div>
-                        <span className="text-xs sm:text-sm font-bold block">
+                        <span className="text-xs sm:text-sm font-semibold text-gray-600 block">
                           {item.label}
                         </span>
-                        <span className="text-[10px] text-[#5F6B63] block -mt-0.5">
+                        <span className="text-[10px] text-gray-400 block -mt-0.5">
                           {item.subtitle}
                         </span>
                       </div>
-                      {isActive ? (
-                        <span className="text-[10px] bg-[#16823B] text-white px-2 py-0.5 rounded-full font-bold shrink-0">
-                          Aktif
-                        </span>
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-[#89938D] group-hover:text-[#16823B] group-hover:translate-x-0.5 transition-all shrink-0" />
-                      )}
+                      <span className="inline-flex items-center gap-1 text-[10px] bg-amber-50 text-amber-700 border border-amber-200/60 px-1.5 py-0.5 rounded-md font-medium shrink-0">
+                        <Wrench className="w-2.5 h-2.5 text-amber-600" />
+                        Pembuatan
+                      </span>
                     </div>
-                    <p
-                      className={`text-[11px] line-clamp-1 mt-1 ${
-                        isActive ? "text-[#16823B]/80 font-medium" : "text-[#5F6B63]"
-                      }`}
-                    >
+                    <p className="text-[11px] text-gray-400 line-clamp-1 mt-1">
                       {item.description}
                     </p>
                   </div>
-                </a>
+                </div>
               );
-            })
-          )}
+            }
+
+            return (
+              <a
+                key={item.key}
+                href={item.url}
+                onClick={() => setSidebarOpen(false)}
+                className={`group p-3 rounded-xl border transition-all flex items-start gap-3 relative ${
+                  isActive
+                    ? "bg-[#EAF3EC] border-[#CBE0D1] text-[#16823B] shadow-2xs"
+                    : "bg-white border-[#EAEFEB] hover:border-[#16823B]/40 hover:bg-[#F8FAF9] text-[#2C3830]"
+                }`}
+              >
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                    isActive
+                      ? "bg-[#16823B] text-white shadow-xs"
+                      : "bg-[#F8FAF9] text-[#5F6B63] group-hover:bg-[#EAF3EC] group-hover:text-[#16823B]"
+                  }`}
+                >
+                  <IconComponent className="w-4.5 h-4.5" />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div>
+                      <span className="text-xs sm:text-sm font-bold block">
+                        {item.label}
+                      </span>
+                      <span className="text-[10px] text-[#5F6B63] block -mt-0.5">
+                        {item.subtitle}
+                      </span>
+                    </div>
+                    {isActive ? (
+                      <span className="text-[10px] bg-[#16823B] text-white px-2 py-0.5 rounded-full font-bold shrink-0">
+                        Aktif
+                      </span>
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-[#89938D] group-hover:text-[#16823B] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    )}
+                  </div>
+                  <p
+                    className={`text-[11px] line-clamp-1 mt-1 ${
+                      isActive ? "text-[#16823B]/80 font-medium" : "text-[#5F6B63]"
+                    }`}
+                  >
+                    {item.description}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
         </div>
 
-        {/* Sidebar Footer */}
         <div className="px-4 py-3 border-t border-[#DDE5DF] bg-[#F8FAF9] text-center text-[11px] text-[#89938D] font-medium shrink-0">
           © 2026 Great Giant Foods • Divisi Bibit
         </div>
