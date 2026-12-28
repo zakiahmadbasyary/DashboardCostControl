@@ -23,18 +23,40 @@ Semua rute `/admin/:path*` dan `/api/admin/:path*` diproteksi oleh `src/middlewa
 
 ## Database
 
-Aplikasi ini **belum memiliki database maupun skema Prisma** (`prisma/schema.prisma` belum dibuat). Penyimpanan data WIP & HPP Nursery akan ditambahkan pada tahap pengembangan berikutnya.
+Aplikasi ini menggunakan **PostgreSQL** + **Prisma ORM** dalam 1 database (`costcontrol_nursery`) dengan **Opsi A** (pemisahan prefix tabel `wip_*` dan `hpp_*` di schema `public`, client digenerate ke `src/generated/client`).
+
+### Kelompok Tabel WIP (`wip_*` — 8 Tabel)
+- `wip_mastersheet` (`WipMasterSheet`) — Master lokasi aktif WIP, wilayah, luas, kode/jenis/kelas bibit (`PK: lokasi`).
+- `wip_sbt` (`WipSbt`) — Master standar biaya tanam / SBT (`PK: kode_sbt`).
+- `wip_lokasi` (`WipLokasi`) — Rincian biaya lokasi per umur & group cost, berelasi ke `wip_mastersheet` dan `wip_sbt`.
+- `wip_aktivitas` (`WipAktivitas`) — Rekap aktivitas & biaya per lokasi, berelasi ke `wip_mastersheet`.
+- `wip_history_aktivitas` (`WipHistoryAktivitas`) — Riwayat transaksi aktivitas harian (`PK: row_labels`).
+- `wip_kelengkapan` (`WipKelengkapan`) — Detail bahan/resource aktivitas per `row_labels`.
+- `wip_akum_bahan` (`WipAkumBahan`) — Akumulasi pemakaian material per lokasi, berelasi ke `wip_mastersheet`.
+- `wip_excluded_activity` (`WipExcludedActivity`) — Daftar kode aktivitas yang dikecualikan dari kalkulasi WIP.
+
+### Kelompok Tabel HPP (`hpp_*` — 4 Tabel)
+- `hpp_mastersheet` (`HppMasterSheet`) — Master lokasi per siklus/batch HPP (`PK: id_master`).
+- `hpp_budget` (`HppBudget`) — Master anggaran per group, status, dan periode (`PK: id_budget`).
+- `hpp_lokasi` (`HppLokasi`) — Rincian biaya & kuantitas HPP per lokasi/periode, berelasi ke `hpp_mastersheet` dan `hpp_budget`.
+- `hpp_aktivitas` (`HppAktivitas`) — Rincian aktivitas & biaya produksi HPP per lokasi, berelasi ke `hpp_mastersheet`.
 
 ---
 
 ## Tech Stack & Konfigurasi
 
 - **Framework**: Next.js `16.3.1`, React `19.2.8`, Tailwind CSS `v4`, `lucide-react`
-- **Paket Internal**: `@dashboard/shared-ui` (`UnderConstructionView`, `getDashboardNavConfig`)
+- **Database & ORM**: PostgreSQL + Prisma ORM (`@prisma/client`, `prisma/schema.prisma`)
+- **Paket Internal**: `@dashboard/shared-ui` (`getDashboardNavConfig`)
 - **Environment Variables**: Lihat `apps/dashboard-nursery/.env.example`.
 
 ### Menjalankan Aplikasi
 ```bash
+# Generate Prisma Client & sinkronkan schema ke PostgreSQL
+cd "apps/dashboard-nursery"
+npm run db:generate
+npm run db:push
+
 # Dari root monorepo
 npm run dev:nursery
 

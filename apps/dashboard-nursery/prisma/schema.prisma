@@ -1,0 +1,256 @@
+// Skema Database Prisma untuk Dashboard Bibit Nursery (Opsi A: 1 DB, Prefix wip_* & hpp_*)
+// Menggabungkan struktur tabel WIP dan HPP dalam satu database costcontrol_nursery
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// KELOMPOK 1: TABEL WIP NURSERY (wip_*)
+// ============================================================================
+
+model WipMasterSheet {
+  lokasi     String   @id @map("lokasi")
+  wilayah    String   @map("wilayah")
+  luas       Float    @map("luas")
+  kodeBibit  String   @map("kode_bibit")
+  jenisBibit String   @map("jenis_bibit")
+  kelasBibit String   @map("kelas_bibit")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  lokasiDetails WipLokasi[]
+  aktivitasList WipAktivitas[]
+  akumBahanList WipAkumBahan[]
+
+  @@map("wip_mastersheet")
+}
+
+model WipSbt {
+  kodeSbt   String   @id @map("kode_sbt")
+  nilaiSbt  Float    @map("nilai_sbt")
+  status    String?  @map("status")
+  pupuk     String?  @map("pupuk")
+  jenis     String?  @map("jenis")
+  kelas     String?  @map("kelas")
+  groupCost String?  @map("group_cost")
+  umur      Int?     @map("umur")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  lokasiDetails WipLokasi[]
+
+  @@map("wip_sbt")
+}
+
+model WipLokasi {
+  idLokasi            Int      @id @default(autoincrement()) @map("id_lokasi")
+  lokasi              String   @map("lokasi")
+  status              String   @default("") @map("status")
+  kodeSbt             String   @map("kode_sbt")
+  umur                Int      @map("umur")
+  groupCost           String   @map("group_cost")
+  keteranganGroupCost String?  @map("keterangan_group_cost")
+  cost                Float    @map("cost")
+  pupuk               String?  @map("pupuk")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  masterSheet WipMasterSheet @relation(fields: [lokasi], references: [lokasi], onDelete: Cascade)
+  sbt         WipSbt         @relation(fields: [kodeSbt], references: [kodeSbt], onDelete: Cascade)
+
+  @@index([lokasi])
+  @@index([kodeSbt])
+  @@map("wip_lokasi")
+}
+
+model WipAktivitas {
+  idAktivitas         Int      @id @default(autoincrement()) @map("id_aktivitas")
+  lokasi              String   @map("lokasi")
+  kode                String?  @map("kode")
+  aktivitas           String   @map("aktivitas")
+  groupCost           String   @map("group_cost")
+  keteranganGroupCost String?  @map("keterangan_group_cost")
+  biaya               Float    @map("biaya")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  masterSheet WipMasterSheet @relation(fields: [lokasi], references: [lokasi], onDelete: Cascade)
+
+  @@index([lokasi, kode, groupCost])
+  @@map("wip_aktivitas")
+}
+
+model WipHistoryAktivitas {
+  rowLabels        String   @id @map("row_labels")
+  tanggalRealisasi Int      @map("tanggal_realisasi")
+  lokasi           String   @map("lokasi")
+  kodeAktifitas    String   @map("kode_aktifitas")
+  deskripsi        String   @map("deskripsi")
+  actCostGroup     String   @map("act_cost_group")
+  satuanHasil      String?  @map("satuan_hasil")
+  costCharge       Float    @default(0) @map("cost_charge")
+  hasilCharge      Float    @default(0) @map("hasil_charge")
+  costMaterial     Float    @default(0) @map("cost_material")
+  hasilMaterial    Float    @default(0) @map("hasil_material")
+  costUpah         Float    @default(0) @map("cost_upah")
+  hasilUpah        Float    @default(0) @map("hasil_upah")
+  costTotal        Float    @default(0) @map("cost_total")
+  hasilTotal       Float    @default(0) @map("hasil_total")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([lokasi, kodeAktifitas, actCostGroup])
+  @@index([lokasi])
+  @@map("wip_history_aktivitas")
+}
+
+model WipKelengkapan {
+  id             Int      @id @default(autoincrement()) @map("id")
+  rowLabels      String   @map("row_labels")
+  group          String   @default("") @map("group")
+  kodeBahan      String   @map("kode_bahan")
+  deskripsiBahan String?  @map("deskripsi_bahan")
+  satuanHasil    String?  @map("satuan_hasil")
+  sumHasil       Float    @default(0) @map("sum_hasil")
+  sumResource    Float    @default(0) @map("sum_resource")
+  sumBiaya       Float    @default(0) @map("sum_biaya")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([rowLabels])
+  @@map("wip_kelengkapan")
+}
+
+model WipAkumBahan {
+  id                Int      @id @default(autoincrement()) @map("id")
+  lokasi            String   @map("lokasi")
+  kodeMaterial      String   @map("kode_material")
+  deskripsiMaterial String   @map("deskripsi_material")
+  quantity          Float    @default(0) @map("quantity")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  masterSheet WipMasterSheet @relation(fields: [lokasi], references: [lokasi], onDelete: Cascade)
+
+  @@index([lokasi])
+  @@map("wip_akum_bahan")
+}
+
+model WipExcludedActivity {
+  id            Int      @id @default(autoincrement()) @map("id")
+  kodeAktivitas String   @unique @map("kode_aktivitas")
+  deskripsi     String   @map("deskripsi")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([kodeAktivitas])
+  @@map("wip_excluded_activity")
+}
+
+// ============================================================================
+// KELOMPOK 2: TABEL HPP NURSERY (hpp_*)
+// ============================================================================
+
+model HppMasterSheet {
+  idMaster               String    @id @map("id_master") @db.VarChar(50)
+  lokasi                 String    @map("lokasi") @db.VarChar(10)
+  wilayah                String    @map("wilayah") @db.VarChar(10)
+  jenisBibit             String    @map("jenis_bibit") @db.VarChar(20)
+  kelasBibit             String    @map("kelas_bibit") @db.VarChar(20)
+  status                 String    @default("NSSC") @map("status") @db.VarChar(10)
+  tanggalRawat           DateTime  @map("tanggal_rawat") @db.Date
+  tanggalTanam           DateTime? @map("tanggal_tanam") @db.Date
+  tanggalForcingStandard DateTime? @map("tanggal_forcing_standard") @db.Date
+  tanggalRenForcing      DateTime? @map("tanggal_ren_forcing") @db.Date
+  tanggalRealForcing     DateTime? @map("tanggal_real_forcing") @db.Date
+  tanggalSelesaiPanen    DateTime? @map("tanggal_selesai_panen") @db.Date
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  lokasiHppList    HppLokasi[]
+  aktivitasHppList HppAktivitas[]
+
+  @@index([lokasi])
+  @@map("hpp_mastersheet")
+}
+
+model HppBudget {
+  idBudget  String   @id @map("id_budget") @db.VarChar(20)
+  group     String   @map("group") @db.VarChar(10)
+  status    String   @map("status") @db.VarChar(10)
+  periode   Int      @map("periode")
+  budget    Decimal  @map("budget") @db.Decimal(18, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  lokasiHppList HppLokasi[]
+
+  @@map("hpp_budget")
+}
+
+model HppLokasi {
+  idLokasiHpp  String    @id @map("id_lokasi_hpp") @db.VarChar(20)
+  idMaster     String?   @map("id_master") @db.VarChar(50)
+  lokasi       String    @map("lokasi") @db.VarChar(10)
+  wilayah      String?   @map("wilayah") @db.VarChar(10)
+  idBudget     String    @map("id_budget") @db.VarChar(20)
+  periode      Int       @map("periode")
+  tahun        Int?      @map("tahun")
+  tanggalRawat DateTime? @map("tanggal_rawat") @db.Date
+  status       String    @map("status") @db.VarChar(10)
+  jenisBibit   String?   @map("jenis_bibit") @db.VarChar(20)
+  kelasBibit   String?   @map("kelas_bibit") @db.VarChar(20)
+  qtyPanen     Decimal   @map("qty_panen") @db.Decimal(18, 2)
+  luasPanen    Decimal   @map("luas_panen") @db.Decimal(18, 2)
+  luasAktif    Decimal   @map("luas_aktif") @db.Decimal(18, 2)
+  group        String    @map("group") @db.VarChar(10)
+  descGroup    String    @map("desc_group") @db.VarChar(255)
+  jenisBiaya   String    @map("jenis_biaya") @db.VarChar(50)
+  biaya        Decimal   @map("biaya") @db.Decimal(18, 2)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  masterSheet HppMasterSheet? @relation(fields: [idMaster], references: [idMaster], onDelete: Cascade)
+  budgetItem  HppBudget       @relation(fields: [idBudget], references: [idBudget], onDelete: Cascade)
+
+  @@index([idMaster])
+  @@index([periode, status])
+  @@index([lokasi])
+  @@index([wilayah])
+  @@index([group])
+  @@map("hpp_lokasi")
+}
+
+model HppAktivitas {
+  idAktivitas            String    @id @map("id_aktivitas") @db.VarChar(20)
+  idMaster               String?   @map("id_master") @db.VarChar(50)
+  lokasi                 String    @map("lokasi") @db.VarChar(10)
+  tanggalMulaiRawat      DateTime? @map("tanggal_mulai_rawat") @db.Date
+  tanggalMulaiTanam      DateTime? @map("tanggal_mulai_tanam") @db.Date
+  tanggalForcingStandard DateTime? @map("tanggal_forcing_standard") @db.Date
+  rencanaForcing         DateTime? @map("rencana_forcing") @db.Date
+  realForcing            DateTime? @map("real_forcing") @db.Date
+  rencanaPanen           DateTime? @map("rencana_panen") @db.Date
+  aktivitas              String    @map("aktivitas") @db.VarChar(100)
+  biaya                  Decimal   @map("biaya") @db.Decimal(18, 2)
+  hasil                  Decimal   @map("hasil") @db.Decimal(18, 2)
+  uom                    String    @map("UoM") @db.VarChar(20)
+  group                  String    @map("group") @db.VarChar(10)
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  masterSheet HppMasterSheet? @relation(fields: [idMaster], references: [idMaster], onDelete: Cascade)
+
+  @@index([idMaster])
+  @@index([lokasi])
+  @@index([group])
+  @@map("hpp_aktivitas")
+}
