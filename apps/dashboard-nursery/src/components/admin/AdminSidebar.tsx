@@ -4,7 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Wrench,
+  UploadCloud,
+  Eye,
+  Ban,
   LogOut,
   LayoutDashboard,
   Menu,
@@ -29,7 +31,9 @@ export default function AdminSidebar() {
   };
 
   const navItems = [
-    { label: "Status Modul Nursery", href: "/admin", icon: Wrench },
+    { label: "Upload Data Excel", href: "/admin/upload", icon: UploadCloud },
+    { label: "Preview Data", href: "/admin/preview", icon: Eye },
+    { label: "Blacklist Aktivitas", href: "/admin/blacklist", icon: Ban },
   ];
 
   const sidebarContent = (
@@ -59,14 +63,16 @@ export default function AdminSidebar() {
           </button>
         </div>
 
-        {/* Navigation */}
+        {/* Navigation (Pola B: 3 Menu Utama) */}
         <nav className="p-4 space-y-2">
           <p className="px-3 text-xs font-extrabold text-[#89938D] uppercase tracking-wider mb-2.5">
             Data Management
           </p>
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/admin" && pathname.startsWith(item.href));
             return (
               <Link
                 key={item.label}
@@ -116,7 +122,6 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile Header Bar */}
       <header className="lg:hidden bg-white border-b border-[#DDE5DF] px-4 py-3 sticky top-0 z-30 flex items-center justify-between shadow-xs w-full">
         <div className="flex items-center gap-3">
           <div className="h-11 w-auto flex items-center shrink-0">
@@ -137,7 +142,6 @@ export default function AdminSidebar() {
         </button>
       </header>
 
-      {/* Mobile Drawer Overlay & Menu */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
@@ -150,7 +154,6 @@ export default function AdminSidebar() {
         </div>
       )}
 
-      {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:flex w-72 bg-white border-r border-[#DDE5DF] flex-col justify-between h-screen sticky top-0 shrink-0">
         {sidebarContent}
       </aside>
