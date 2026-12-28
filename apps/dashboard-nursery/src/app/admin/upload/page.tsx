@@ -8,134 +8,115 @@ import {
 } from "@/services/nurseryAdminService";
 import {
   UploadCloud,
+  FileSpreadsheet,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
   Info,
+  RotateCcw,
   Trash2,
   Download,
-  Layers,
-  MapPin,
-  Activity,
-  History,
-  Boxes,
-  Package,
-  Table as TableIcon,
-  Calculator,
-  ShieldAlert,
 } from "lucide-react";
 
 interface UploadCardMeta {
   key: string;
-  step: string;
+  step: number;
   title: string;
-  target: string;
-  description: string;
-  icon: typeof TableIcon;
+  desc: string;
+  sampleFile: string;
 }
 
 const WIP_CARDS: UploadCardMeta[] = [
   {
     key: "mastersheet",
-    step: "Langkah 1",
+    step: 1,
     title: "MasterSheet",
-    target: "Target: wip_mastersheet",
-    description: "Data master lokasi Nursery, wilayah, luas, kode bibit, jenis, dan kelas bibit.",
-    icon: TableIcon,
+    desc: "Upload data master lokasi, wilayah, luas, kode bibit, jenis, dan kelas bibit Nursery.",
+    sampleFile: "mastersheet.xlsx",
   },
   {
     key: "sbt",
-    step: "Langkah 2",
+    step: 2,
     title: "Data SBT",
-    target: "Target: wip_sbt",
-    description: "Master Standar Biaya Tanam (SBT) per status, pupuk, jenis, kelas, dan umur.",
-    icon: Layers,
+    desc: "Upload acuan Standar Biaya Tanaman (SBT) per kelompok aktivitas Nursery.",
+    sampleFile: "DataSBT.xlsx",
   },
   {
     key: "lokasi",
-    step: "Langkah 3",
+    step: 3,
     title: "Data Lokasi",
-    target: "Target: wip_lokasi",
-    description: "Rincian biaya per lokasi, umur, group cost, dan keterkaitannya dengan SBT.",
-    icon: MapPin,
+    desc: "Upload detail lokasi, cost per Ha, umur tanaman, pupuk, dan kode SBT.",
+    sampleFile: "DataLokasi.xlsx",
   },
   {
     key: "aktivitas",
-    step: "Langkah 4",
+    step: 4,
     title: "Data Aktivitas",
-    target: "Target: wip_aktivitas",
-    description: "Rekap biaya aktivitas perawatan Nursery per lokasi dan group cost.",
-    icon: Activity,
+    desc: "Upload rincian pekerjaan aktivitas lapangan dan biaya operasional Nursery.",
+    sampleFile: "DataAktivitas.xlsx",
   },
   {
     key: "history_aktivitas",
-    step: "Langkah 5",
+    step: 5,
     title: "History Aktivitas",
-    target: "Target: wip_history_aktivitas",
-    description: "Riwayat transaksi aktivitas harian (charge, material, upah, dan total hasil).",
-    icon: History,
+    desc: "Upload jurnal transaksi harian aktivitas per tanggal realisasi dan lokasi.",
+    sampleFile: "historyAktivitas.xlsx",
   },
   {
     key: "kelengkapan",
-    step: "Langkah 6",
+    step: 6,
     title: "Kelengkapan",
-    target: "Target: wip_kelengkapan",
-    description: "Detail pemakaian bahan, alat, dan resource per Row Labels aktivitas.",
-    icon: Boxes,
+    desc: "Upload rincian alokasi sumber daya (tenaga kerja, bahan, dan alat) per transaksi.",
+    sampleFile: "kelengkapan.xlsx",
   },
   {
     key: "akum_bahan",
-    step: "Langkah 7",
+    step: 7,
     title: "Akumulasi Bahan",
-    target: "Target: wip_akum_bahan",
-    description: "Akumulasi kuantitas pemakaian material/pupuk per lokasi Nursery.",
-    icon: Package,
+    desc: "Upload akumulasi pemakaian material dan bahan per blok lokasi Nursery.",
+    sampleFile: "akumBahan.xlsx",
   },
 ];
 
 const HPP_CARDS: UploadCardMeta[] = [
   {
     key: "mastersheet",
-    step: "Langkah 1",
-    title: "MasterSheet HPP",
-    target: "Target: hpp_mastersheet",
-    description: "Data master lokasi siklus HPP Nursery beserta tanggal rawat, tanam, dan panen.",
-    icon: TableIcon,
+    step: 1,
+    title: "MasterSheet",
+    desc: "Upload data master lokasi, wilayah, jenis bibit, kelas bibit, dan siklus HPP Nursery.",
+    sampleFile: "mastersheet_template.xlsx",
   },
   {
     key: "budget",
-    step: "Langkah 2",
+    step: 2,
     title: "Data Budget",
-    target: "Target: hpp_budget",
-    description: "Master anggaran HPP Nursery berdasarkan group cost, status, dan periode.",
-    icon: Calculator,
+    desc: "Upload acuan budget per periode, group cost, dan status lokasi HPP Nursery.",
+    sampleFile: "data_budget_template.xlsx",
   },
   {
     key: "lokasi",
-    step: "Langkah 3",
+    step: 3,
     title: "Data Lokasi HPP",
-    target: "Target: hpp_lokasi",
-    description: "Realisasi biaya, kuantitas hasil bibit, dan luas per periode dan status.",
-    icon: MapPin,
+    desc: "Upload detail lokasi HPP, qty hasil, luas panen, luas aktif, dan total biaya.",
+    sampleFile: "data_lokasi_template.xlsx",
   },
   {
     key: "aktivitas",
-    step: "Langkah 4",
+    step: 4,
     title: "Data Aktivitas HPP",
-    target: "Target: hpp_aktivitas",
-    description: "Rincian biaya dan hasil per aktivitas produksi Nursery per siklus.",
-    icon: Activity,
+    desc: "Upload rincian pekerjaan aktivitas lapangan, tanggal, biaya, dan hasil HPP.",
+    sampleFile: "data_aktivitas_template.xlsx",
   },
 ];
 
 export default function AdminUploadPage() {
   const [scope, setScope] = useState<NurseryScope>("wip");
-  const [progressMap, setProgressMap] = useState<Record<string, UploadProgress | null>>({});
+  const [progressState, setProgressState] = useState<Record<string, UploadProgress | null>>({});
   const [resetTarget, setResetTarget] = useState<{ key: string; label: string } | null>(null);
   const [resetting, setResetting] = useState(false);
 
-  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const cards = scope === "wip" ? WIP_CARDS : HPP_CARDS;
+  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const uploadCards = scope === "wip" ? WIP_CARDS : HPP_CARDS;
   const stateKey = (k: string) => `${scope}:${k}`;
 
   const handleFileChange = async (cardKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
@@ -143,9 +124,18 @@ export default function AdminUploadPage() {
     if (!file) return;
     const id = stateKey(cardKey);
     await nurseryAdminService.uploadFile(scope, cardKey, file, (progress) => {
-      setProgressMap((prev) => ({ ...prev, [id]: progress }));
+      setProgressState((prev) => ({ ...prev, [id]: progress }));
     });
     e.target.value = "";
+  };
+
+  const handleCardClick = (cardKey: string) => {
+    const id = stateKey(cardKey);
+    const currentProgress = progressState[id];
+    const isUploading =
+      currentProgress?.status === "uploading" || currentProgress?.status === "validating";
+    if (isUploading) return;
+    fileInputRefs.current[id]?.click();
   };
 
   const handleConfirmReset = async () => {
@@ -155,19 +145,19 @@ export default function AdminUploadPage() {
       const res = await nurseryAdminService.resetCategory(scope, resetTarget.key);
       if (resetTarget.key === "all") {
         const cleared: Record<string, UploadProgress | null> = {};
-        for (const c of cards) {
+        for (const c of uploadCards) {
           cleared[stateKey(c.key)] = null;
         }
-        cleared[stateKey(cards[0].key)] = {
+        cleared[stateKey(uploadCards[0].key)] = {
           fileName: "-",
           fileSize: 0,
           status: res.success ? "success" : "error",
           progressPercentage: 100,
           message: res.message,
         };
-        setProgressMap((prev) => ({ ...prev, ...cleared }));
+        setProgressState((prev) => ({ ...prev, ...cleared }));
       } else {
-        setProgressMap((prev) => ({
+        setProgressState((prev) => ({
           ...prev,
           [stateKey(resetTarget.key)]: {
             fileName: "-",
@@ -178,6 +168,8 @@ export default function AdminUploadPage() {
           },
         }));
       }
+    } catch (err) {
+      console.error("Error resetting data:", err);
     } finally {
       setResetting(false);
       setResetTarget(null);
@@ -185,20 +177,21 @@ export default function AdminUploadPage() {
   };
 
   return (
-    <div className="space-y-6 font-sans">
-      {/* Header + Scope Switcher */}
+    <div className="space-y-6">
+      {/* Header + Pola B Scope Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#17231B] tracking-tight">
-            Upload Data Excel — Bibit Nursery
+          <h1 className="text-xl font-extrabold text-[#17231B]">
+            Upload Data Sumber Excel — Bibit Nursery
           </h1>
-          <p className="text-xs sm:text-sm text-[#5F6B63] mt-1">
-            Kelola import berkas Excel dan reset database untuk modul WIP Nursery dan HPP Nursery.
+          <p className="text-xs text-[#5F6B63] mt-1">
+            {scope === "wip"
+              ? "Unggah file Excel 7 Data Source WIP (MasterSheet, SBT, Lokasi, Aktivitas, History, Kelengkapan, dan Akumulasi Bahan) untuk memperbarui database PostgreSQL."
+              : "Unggah file Excel 4 Data Source HPP (MasterSheet, Budget, Lokasi HPP, dan Aktivitas HPP) untuk memperbarui database PostgreSQL."}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Pola B Pill Switcher [WIP | HPP] */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div className="inline-flex p-1 rounded-xl bg-white border border-[#DDE5DF] shadow-2xs">
             <button
               type="button"
@@ -232,7 +225,7 @@ export default function AdminUploadPage() {
                 label: scope === "wip" ? "Seluruh Data WIP Nursery" : "Seluruh Data HPP Nursery",
               })
             }
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Reset Semua {scope.toUpperCase()}</span>
@@ -240,213 +233,254 @@ export default function AdminUploadPage() {
         </div>
       </div>
 
-      {/* Info Banner */}
-      <div className="bg-[#EAF3EC] border border-[#CBE0D1] rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+      {/* Recommended Order Info Banner */}
+      <div className="bg-[#16823B]/10 border border-[#16823B]/20 rounded-2xl p-4 flex items-start gap-3 text-xs text-[#17231B]">
         <Info className="w-5 h-5 text-[#16823B] shrink-0 mt-0.5" />
-        <div className="text-xs text-[#17231B] space-y-1">
-          <p className="font-bold">
-            {scope === "wip"
-              ? "Ketentuan & Urutan Upload WIP Nursery:"
-              : "Ketentuan & Urutan Upload HPP Nursery:"}
-          </p>
+        <div className="space-y-1">
+          <p className="font-bold text-[#16823B]">Urutan Unggah File yang Direkomendasikan:</p>
           {scope === "wip" ? (
-            <ul className="list-disc pl-4 space-y-0.5 text-[#2C3830]">
-              <li>
-                Unggah <strong>MasterSheet</strong> (Langkah 1) dan <strong>Data SBT</strong> (Langkah 2) terlebih dahulu sebelum Data Lokasi, Data Aktivitas, dan Akumulasi Bahan.
-              </li>
-              <li>
-                Mode import bersifat <strong>Replace</strong> per kartu tabel (`wip_*`) tanpa menyentuh tabel HPP Nursery.
-              </li>
-            </ul>
+            <>
+              <p className="text-[#5F6B63]">
+                1. <strong>MasterSheet</strong> (Master Lokasi) &rarr; 2. <strong>Data SBT</strong> (Acuan SBT) &rarr; 3. <strong>Data Lokasi</strong> &rarr; 4. <strong>Data Aktivitas</strong> &rarr; 5. <strong>History Aktivitas</strong> &rarr; 6. <strong>Kelengkapan</strong> &rarr; 7. <strong>Akumulasi Bahan</strong>.
+              </p>
+              <p className="text-[11px] text-[#5F6B63]">
+                * Anda dapat mengunduh <strong>Template Excel</strong> pada setiap kartu di bawah, dan tersedia tombol <strong>Reset Data</strong> jika ingin mengosongkan tabel WIP tanpa memengaruhi tabel HPP.
+              </p>
+            </>
           ) : (
-            <ul className="list-disc pl-4 space-y-0.5 text-[#2C3830]">
-              <li>
-                Unggah <strong>MasterSheet HPP</strong> (Langkah 1) dan <strong>Data Budget</strong> (Langkah 2) terlebih dahulu sebelum Data Lokasi HPP &amp; Data Aktivitas HPP.
-              </li>
-              <li>
-                Data Lokasi HPP disinkronkan per periode &amp; tahun, dan Aktivitas HPP disinkronkan per `id_master` tanpa menyentuh tabel WIP Nursery.
-              </li>
-            </ul>
+            <>
+              <p className="text-[#5F6B63]">
+                1. <strong>MasterSheet</strong> (Master Lokasi) &rarr; 2. <strong>Data Budget</strong> (Acuan Budget) &rarr; 3. <strong>Data Lokasi HPP</strong> &rarr; 4. <strong>Data Aktivitas HPP</strong>.
+              </p>
+              <p className="text-[11px] text-[#5F6B63]">
+                * Sistem upload HPP menyinkronkan data per periode/siklus secara bersih tanpa memengaruhi tabel WIP Nursery.
+              </p>
+            </>
           )}
         </div>
       </div>
 
-      {/* Upload Cards Grid */}
+      {/* Grid of Upload Cards (Design sama persis dengan Dashboard WIP) */}
       <div
-        className={`grid grid-cols-1 md:grid-cols-2 ${
-          scope === "wip" ? "lg:grid-cols-3" : "lg:grid-cols-2"
+        className={`grid grid-cols-1 sm:grid-cols-2 ${
+          scope === "wip" ? "lg:grid-cols-3 xl:grid-cols-4" : "lg:grid-cols-4"
         } gap-5`}
       >
-        {cards.map((card) => {
-          const Icon = card.icon;
+        {uploadCards.map((card) => {
           const id = stateKey(card.key);
-          const progress = progressMap[id];
-          const isProcessing =
-            progress?.status === "uploading" || progress?.status === "validating";
+          const currentProgress = progressState[id];
+          const isUploading =
+            currentProgress?.status === "uploading" || currentProgress?.status === "validating";
+          const isSuccess = currentProgress?.status === "success";
+          const isError = currentProgress?.status === "error";
 
           return (
             <div
               key={id}
-              className="bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-4"
+              className="bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-xs flex flex-col justify-between"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EAF3EC] text-[#16823B] border border-[#CBE0D1]">
-                    {card.step}
-                  </span>
-                  <div className="w-9 h-9 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#16823B] flex items-center justify-center">
-                    <Icon className="w-4.5 h-4.5" />
+              <div>
+                {/* Card Title & Step */}
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="p-2 rounded-xl bg-[#16823B]/10 text-[#16823B]">
+                      <FileSpreadsheet className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-xs text-[#17231B]">{card.title}</h3>
+                      <span className="text-[10px] text-[#89938D]">Format .xlsx, .xls, .csv</span>
+                    </div>
                   </div>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F7F9F7] border border-[#DDE5DF] text-[10px] font-extrabold text-[#16823B]">
+                    Langkah {card.step}
+                  </span>
                 </div>
 
-                <div>
-                  <h2 className="text-base font-extrabold text-[#17231B]">{card.title}</h2>
-                  <p className="text-[11px] font-mono text-[#16823B] mt-0.5">{card.target}</p>
-                  <p className="text-xs text-[#5F6B63] mt-1.5 leading-relaxed">
-                    {card.description}
-                  </p>
-                </div>
+                <p className="text-[11px] text-[#5F6B63] mb-4 min-h-[32px]">{card.desc}</p>
 
-                {/* Dropzone Button */}
+                {/* Hidden File Input */}
                 <input
-                  ref={(el) => {
-                    inputRefs.current[id] = el;
-                  }}
                   type="file"
+                  ref={(el) => {
+                    fileInputRefs.current[id] = el;
+                  }}
                   accept=".xlsx,.xls,.csv"
-                  className="hidden"
                   onChange={(e) => handleFileChange(card.key, e)}
+                  className="hidden"
                 />
-                <button
-                  type="button"
-                  disabled={isProcessing}
-                  onClick={() => inputRefs.current[id]?.click()}
-                  className={`w-full border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    isProcessing
-                      ? "border-[#CBE0D1] bg-[#F8FAF9] cursor-wait"
-                      : "border-[#DDE5DF] bg-[#F8FAF9] hover:border-[#16823B] hover:bg-[#EAF3EC]/50"
+
+                {/* Dropzone Container */}
+                <div
+                  onClick={() => handleCardClick(card.key)}
+                  className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
+                    isUploading
+                      ? "border-amber-400 bg-amber-50/50 cursor-wait"
+                      : isSuccess
+                      ? "border-emerald-400 bg-emerald-50/40"
+                      : isError
+                      ? "border-rose-400 bg-rose-50/40"
+                      : "border-[#DDE5DF] hover:border-[#16823B] bg-[#F7F9F7] hover:bg-[#16823B]/5"
                   }`}
                 >
-                  {isProcessing ? (
-                    <RefreshCw className="w-6 h-6 text-[#16823B] animate-spin" />
-                  ) : (
-                    <UploadCloud className="w-6 h-6 text-[#16823B]" />
-                  )}
-                  <span className="text-xs font-bold text-[#17231B]">
-                    {isProcessing ? "Memproses Berkas..." : "Klik untuk Pilih File Excel"}
-                  </span>
-                  <span className="text-[10px] text-[#89938D]">
-                    Format: .xlsx, .xls, .csv (maks. 50 MB)
-                  </span>
-                </button>
-
-                {/* Progress / Status Box */}
-                {progress && (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
-                      <span className="truncate max-w-[75%] text-[#17231B]">
-                        {progress.fileName}
-                      </span>
-                      <span
-                        className={
-                          progress.status === "error" ? "text-rose-600" : "text-[#16823B]"
-                        }
-                      >
-                        {progress.progressPercentage}%
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 bg-[#EAEFEB] rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all ${
-                          progress.status === "error" ? "bg-rose-500" : "bg-[#16823B]"
-                        }`}
-                        style={{ width: `${progress.progressPercentage}%` }}
-                      />
-                    </div>
-                    <div
-                      className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
-                        progress.status === "error"
-                          ? "bg-rose-50 border-rose-200 text-rose-700"
-                          : progress.status === "success"
-                          ? "bg-[#EAF3EC] border-[#CBE0D1] text-[#16823B]"
-                          : "bg-slate-50 border-slate-200 text-[#5F6B63]"
-                      }`}
-                    >
-                      {progress.status === "error" ? (
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                      ) : (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                      )}
-                      <span>{progress.message}</span>
-                    </div>
-                  </div>
-                )}
+                  <UploadCloud className="w-7 h-7 text-[#16823B] mx-auto mb-1.5" />
+                  <p className="text-xs font-bold text-[#17231B]">Pilih File Excel</p>
+                  <p className="text-[10px] text-[#89938D] mt-0.5">Contoh: {card.sampleFile}</p>
+                </div>
               </div>
 
-              {/* Card Footer Actions */}
-              <div className="pt-3 border-t border-[#EAEFEB] flex items-center justify-between gap-2">
+              {/* Progress, Actions & Reset Button */}
+              <div className="mt-4 pt-3 border-t border-[#DDE5DF] space-y-3">
+                {currentProgress ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold">
+                      <span
+                        className="text-[#17231B] truncate max-w-[140px]"
+                        title={currentProgress.fileName}
+                      >
+                        {currentProgress.fileName}
+                      </span>
+                      <span className="text-[#16823B]">{currentProgress.progressPercentage}%</span>
+                    </div>
+
+                    <div className="w-full bg-[#EAEFEF] h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isError
+                            ? "bg-rose-600"
+                            : isSuccess
+                            ? "bg-emerald-600"
+                            : "bg-[#16823B]"
+                        }`}
+                        style={{ width: `${currentProgress.progressPercentage}%` }}
+                      />
+                    </div>
+
+                    <div className="text-[11px] text-[#5F6B63] flex items-start gap-1.5">
+                      {isSuccess ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span className="text-emerald-700 font-medium">
+                            {currentProgress.message}
+                          </span>
+                        </>
+                      ) : isError ? (
+                        <>
+                          <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                          <span className="text-rose-700 font-medium">
+                            {currentProgress.message}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 text-[#16823B] animate-spin shrink-0 mt-0.5" />
+                          <span>{currentProgress.message}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#89938D]">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>Belum ada file yang diunggah</span>
+                  </div>
+                )}
+
+                {/* Download Template Button */}
                 <button
                   type="button"
                   onClick={() => nurseryAdminService.downloadTemplate(scope, card.key)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDE5DF] bg-[#F8FAF9] hover:bg-[#EEF4F0] text-[#2C3830] text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full py-1.5 px-3 rounded-xl border border-[#16823B]/30 bg-[#16823B]/5 hover:bg-[#16823B]/10 text-[#16823B] text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#16823B]" />
-                  <span>Template</span>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Unduh Template Excel</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setResetTarget({ key: card.key, label: card.title })}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
+                {/* Card Bottom Actions: Upload & Reset Buttons */}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#DDE5DF]/60">
+                  <button
+                    type="button"
+                    onClick={() => handleCardClick(card.key)}
+                    disabled={isUploading}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#16823B] hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    <UploadCloud className="w-3.5 h-3.5" />
+                    <span>Unggah File</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setResetTarget({ key: card.key, label: card.title })}
+                    disabled={isUploading}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    title="Kosongkan isi tabel di database"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Reset Data</span>
+                  </button>
+                </div>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Reset Confirmation Modal */}
+      {/* Confirmation Modal for Reset Data */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#DDE5DF] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-[#DDE5DF] space-y-4">
+            <div className="flex items-center gap-3 text-rose-600">
+              <div className="p-2.5 rounded-xl bg-rose-100">
+                <Trash2 className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-extrabold text-base text-[#17231B]">
-                  Konfirmasi Reset Data
-                </h3>
+                <h3 className="font-extrabold text-base text-[#17231B]">Konfirmasi Reset Data</h3>
                 <p className="text-xs text-[#5F6B63]">
-                  Tindakan ini akan mengosongkan tabel target secara permanen.
+                  Tabel {resetTarget.label} ({scope.toUpperCase()})
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-[#2C3830] bg-[#F8FAF9] border border-[#DDE5DF] rounded-xl p-3">
-              Anda yakin ingin menghapus seluruh baris pada{" "}
-              <strong>{resetTarget.label}</strong> ({scope.toUpperCase()} Nursery)?
+            <p className="text-xs text-[#5F6B63] leading-relaxed">
+              Apakah Anda yakin ingin mengosongkan seluruh isi data pada{" "}
+              <strong>{resetTarget.label}</strong> di database?
+              <br />
+              <br />
+              <span className="text-emerald-700 font-semibold">
+                &bull; Struktur kolom dan skema tabel tidak akan dihapus.
+              </span>
+              <br />
+              <span className="text-rose-600 font-semibold">
+                &bull; Semua baris data lama pada tabel ini akan terhapus bersih.
+              </span>
             </p>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
-                disabled={resetting}
                 onClick={() => setResetTarget(null)}
-                className="px-4 py-2 rounded-xl border border-[#DDE5DF] bg-white hover:bg-[#F8FAF9] text-xs font-bold text-[#5F6B63] cursor-pointer"
+                disabled={resetting}
+                className="px-4 py-2 rounded-xl border border-[#DDE5DF] text-xs font-semibold text-[#5F6B63] hover:bg-[#F7F9F7] cursor-pointer"
               >
                 Batal
               </button>
+
               <button
                 type="button"
-                disabled={resetting}
                 onClick={handleConfirmReset}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                disabled={resetting}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
               >
-                {resetting ? "Mengosongkan..." : "Ya, Kosongkan"}
+                {resetting ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Mengosongkan...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4" />
+                    <span>Ya, Reset Data</span>
+                  </>
+                )}
               </button>
             </div>
           </div>
