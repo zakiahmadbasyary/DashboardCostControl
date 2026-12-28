@@ -15,6 +15,30 @@ export interface TrendDataPoint {
   [wilayah: string]: number; // e.g. AW01: 12.5, AW02: 11.8
 }
 
+export interface LocationTrendPoint {
+  lokasi: string;
+  wilayah: string;
+  umur: number;
+  luas: number;
+  status: string;
+  jenisBibit: string;
+  kelasBibit: string;
+  totalCost: number;
+  costHa: number;
+  costHaJuta: number;
+}
+
+export interface MonthlyCumulativePoint {
+  monthKey: string;
+  label: string;
+  monthlyCost: number;
+  monthlyCostHa: number;
+  monthlyCostHaJuta: number;
+  cumulativeCost: number;
+  cumulativeCostHa: number;
+  cumulativeCostHaJuta: number;
+}
+
 export interface LocationData {
   idLokasi: string;
   lokasi: string;

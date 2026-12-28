@@ -12,7 +12,8 @@ import AkumBahanCard from "@/components/wip/AkumBahanCard";
 import {
   DashboardFilter,
   LocationFilter,
-  TrendDataPoint,
+  LocationTrendPoint,
+  MonthlyCumulativePoint,
   LocationData,
   GroupCostData,
   ActivityData,
@@ -30,12 +31,16 @@ export default function WipNurseryView() {
     groupCost: "all",
   });
 
+  // Nursery memiliki sedikit lokasi, tampilkan semua umur & wilayah secara default
   const [locationFilters, setLocationFilters] = useState<LocationFilter>({
-    umur: 0,
-    wilayah: "AW01",
+    umur: "all",
+    wilayah: "all",
   });
 
-  const [trendData, setTrendData] = useState<TrendDataPoint[]>([]);
+  const [trendData, setTrendData] = useState<LocationTrendPoint[]>([]);
+  const [monthlyTrend, setMonthlyTrend] = useState<MonthlyCumulativePoint[]>([]);
+  const [loadingMonthlyTrend, setLoadingMonthlyTrend] = useState<boolean>(false);
+
   const [locations, setLocations] = useState<LocationData[]>([]);
   const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
 
@@ -61,7 +66,7 @@ export default function WipNurseryView() {
   const [loadingActivities, setLoadingActivities] = useState<boolean>(false);
 
   const [pendingScrollTarget, setPendingScrollTarget] = useState<
-    "location" | "detail" | "activity-detail" | null
+    "detail" | "activity-detail" | null
   >(null);
 
   const scrollToElement = useCallback((id: string) => {
@@ -71,12 +76,6 @@ export default function WipNurseryView() {
     const scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
     const elTop = el.getBoundingClientRect().top + scrollTop;
     let offset = typeof window !== "undefined" && window.innerWidth < 640 ? 114 : 130;
-
-    if (id === "location-analysis-section") {
-      const filterEl = document.getElementById("global-filters-section");
-      const filterHeight = filterEl ? filterEl.getBoundingClientRect().height : 85;
-      offset += filterHeight + 16;
-    }
 
     if (id === "activity-detail-section") {
       const stickyLocEl = document.getElementById("location-detail-section");
@@ -178,6 +177,59 @@ export default function WipNurseryView() {
     [handleSelectGroupCost]
   );
 
+  // Fetch Grafik 2 (Kenaikan Kumulatif per Bulan) setiap kali lokasi terpilih atau groupCost berubah
+  useEffect(() => {
+    const targetLokasi = selectedLocation?.lokasi;
+    if (!targetLokasi) {
+      setMonthlyTrend([]);
+      return;
+    }
+
+    let isMounted = true;
+    setLoadingMonthlyTrend(true);
+    dashboardService
+      .getMonthlyCumulativeTrend(targetLokasi, globalFilters.groupCost)
+      .then((res) => {
+        if (isMounted) setMonthlyTrend(res);
+      })
+      .finally(() => {
+        if (isMounted) setLoadingMonthlyTrend(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedLocation?.lokasi, globalFilters.groupCost]);
+
+  // Handler klik bar pada Grafik 1 -> update Grafik 2 + sinkronkan seluruh drill-down lokasi
+  const handleSelectLokasiFromTrend = useCallback(
+    (point: LocationTrendPoint) => {
+      const existing = locations.find(
+        (l) => l.lokasi.toLowerCase() === point.lokasi.toLowerCase()
+      );
+      if (existing) {
+        handleSelectLocation(existing, false);
+        return;
+      }
+
+      const fallbackLoc: LocationData = {
+        idLokasi: `LOC-${point.lokasi}`,
+        lokasi: point.lokasi,
+        wilayah: point.wilayah,
+        umur: point.umur,
+        kelas: point.kelasBibit,
+        jenisBibit: point.jenisBibit,
+        groupCost: globalFilters.groupCost,
+        cost: point.totalCost,
+        costHa: point.costHa,
+        luas: point.luas,
+        status: point.status,
+      };
+      handleSelectLocation(fallbackLoc, false);
+    },
+    [locations, globalFilters.groupCost, handleSelectLocation]
+  );
+
   const isActivityMatch = useCallback((act: ActivityData, h: HistoryActivityData) => {
     if (
       act.kode &&
@@ -242,7 +294,7 @@ export default function WipNurseryView() {
       setLocations(locRes);
 
       const currentSelected = selectedLocationRef.current;
-      if (currentSelected && !locRes.some((l) => l.idLokasi === currentSelected.idLokasi)) {
+      if (currentSelected && !locRes.some((l) => l.lokasi === currentSelected.lokasi)) {
         setSelectedLocation(null);
         setGroupCosts([]);
         setSelectedGroupCost(null);
@@ -265,38 +317,12 @@ export default function WipNurseryView() {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  const handleSelectUmurFromTrend = useCallback(
-    (umur: number) => {
-      const isSameFilter =
-        (Array.isArray(locationFilters.umur)
-          ? locationFilters.umur.length === 1 && locationFilters.umur[0] === umur
-          : locationFilters.umur === umur) && locationFilters.wilayah === "all";
-
-      if (isSameFilter && !loadingLocations) {
-        scrollToElement("location-analysis-section");
-      } else {
-        setLoadingLocations(true);
-        setPendingScrollTarget("location");
-        setLocationFilters({ umur: [umur], wilayah: "all" });
-      }
-    },
-    [locationFilters, loadingLocations, scrollToElement]
-  );
-
   useEffect(() => {
     if (!pendingScrollTarget) return;
 
     if (pendingScrollTarget === "detail" && !loadingGroupCosts) {
       const timer = setTimeout(() => {
         scrollToElement("location-detail-section");
-        setPendingScrollTarget(null);
-      }, 80);
-      return () => clearTimeout(timer);
-    }
-
-    if (pendingScrollTarget === "location" && !loadingLocations) {
-      const timer = setTimeout(() => {
-        scrollToElement("location-analysis-section");
         setPendingScrollTarget(null);
       }, 80);
       return () => clearTimeout(timer);
@@ -309,7 +335,7 @@ export default function WipNurseryView() {
       }, 80);
       return () => clearTimeout(timer);
     }
-  }, [pendingScrollTarget, loadingGroupCosts, loadingLocations, loadingKelengkapan, loadingHistory, scrollToElement]);
+  }, [pendingScrollTarget, loadingGroupCosts, loadingKelengkapan, loadingHistory, scrollToElement]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -321,9 +347,18 @@ export default function WipNurseryView() {
         <GlobalFilters initialFilters={globalFilters} onApplyFilters={setGlobalFilters} />
       </section>
 
-      {/* Trend Section */}
+      {/* 2 Grafik Berdampingan: Cost per Lokasi (Kiri) + Kenaikan Kumulatif Bulanan (Kanan) */}
       <section className="relative z-0 isolate">
-        <TrendCard data={trendData} loading={loadingTrend} onSelectUmur={handleSelectUmurFromTrend} />
+        <TrendCard
+          locationTrends={trendData}
+          loadingLocationsTrend={loadingTrend}
+          selectedLokasi={selectedLocation?.lokasi}
+          selectedUmur={selectedLocation?.umur}
+          selectedWilayah={selectedLocation?.wilayah}
+          monthlyTrend={monthlyTrend}
+          loadingMonthlyTrend={loadingMonthlyTrend}
+          onSelectLokasi={handleSelectLokasiFromTrend}
+        />
       </section>
 
       {/* Location Analysis Section */}

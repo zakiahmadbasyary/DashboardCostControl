@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { TrendDataPoint } from "@/types/dashboard";
+import { LocationTrendPoint } from "@/types/dashboard";
 import { matchesGroupCost } from "@/lib/filterUtils";
-
-const REGIONS = ["AW01", "AW02", "AW03", "AW04", "AW05", "AW06", "AW07"];
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,46 +27,53 @@ export async function GET(request: NextRequest) {
       include: { masterSheet: true },
     });
 
-    const filtered = dbLokasi.filter(
-      (item) => Boolean(item.masterSheet) && matchesGroupCost(item, groupCost)
-    );
-
-    const map = new Map<string, { totalCost: number; uniqueLocations: Map<string, number> }>();
-
-    filtered.forEach((item) => {
-      const region = item.masterSheet.wilayah;
-      const key = `${region}_${item.umur}`;
-      if (!map.has(key)) {
-        map.set(key, { totalCost: 0, uniqueLocations: new Map() });
+    const locMap = new Map<
+      string,
+      {
+        lokasi: string;
+        wilayah: string;
+        umur: number;
+        luas: number;
+        status: string;
+        jenisBibit: string;
+        kelasBibit: string;
+        totalCost: number;
       }
-      const group = map.get(key)!;
-      group.totalCost += item.cost;
-      if (!group.uniqueLocations.has(item.lokasi)) {
-        group.uniqueLocations.set(item.lokasi, item.masterSheet.luas);
+    >();
+
+    for (const item of dbLokasi) {
+      if (!item.masterSheet || !matchesGroupCost(item, groupCost)) continue;
+
+      const existing = locMap.get(item.lokasi);
+      if (!existing) {
+        locMap.set(item.lokasi, {
+          lokasi: item.lokasi,
+          wilayah: item.masterSheet.wilayah,
+          umur: item.umur,
+          luas: item.masterSheet.luas,
+          status: item.status,
+          jenisBibit: item.masterSheet.jenisBibit,
+          kelasBibit: item.masterSheet.kelasBibit,
+          totalCost: item.cost,
+        });
+      } else {
+        existing.totalCost += item.cost;
+        if (item.umur > existing.umur) existing.umur = item.umur;
       }
-    });
+    }
 
-    const result: TrendDataPoint[] = Array.from({ length: 22 }, (_, age) => {
-      const point: TrendDataPoint = { umur: age };
-
-      REGIONS.forEach((region) => {
-        const group = map.get(`${region}_${age}`);
-        if (group && group.totalCost > 0) {
-          const totalLuas = Array.from(group.uniqueLocations.values()).reduce((a, b) => a + b, 0);
-          if (totalLuas > 0) {
-            const costHaJuta = group.totalCost / totalLuas / 1_000_000;
-            point[region] =
-              costHaJuta < 1 ? Number(costHaJuta.toFixed(2)) : Number(costHaJuta.toFixed(1));
-          } else {
-            point[region] = 0;
-          }
-        } else {
-          point[region] = 0;
-        }
-      });
-
-      return point;
-    });
+    const result: LocationTrendPoint[] = Array.from(locMap.values())
+      .map((entry) => {
+        const costHa = entry.luas > 0 ? Math.round(entry.totalCost / entry.luas) : 0;
+        const rawJuta = costHa / 1_000_000;
+        const costHaJuta = Number(rawJuta.toFixed(2));
+        return {
+          ...entry,
+          costHa,
+          costHaJuta,
+        };
+      })
+      .sort((a, b) => b.costHa - a.costHa);
 
     return NextResponse.json(result);
   } catch (error: unknown) {

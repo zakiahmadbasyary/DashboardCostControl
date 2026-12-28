@@ -1,7 +1,8 @@
 import {
   DashboardFilter,
   LocationFilter,
-  TrendDataPoint,
+  LocationTrendPoint,
+  MonthlyCumulativePoint,
   LocationData,
   GroupCostData,
   ActivityData,
@@ -11,7 +12,7 @@ import {
 } from "@/types/dashboard";
 
 export const dashboardService = {
-  async getTrendData(filters: DashboardFilter): Promise<TrendDataPoint[]> {
+  async getTrendData(filters: DashboardFilter): Promise<LocationTrendPoint[]> {
     try {
       const params = new URLSearchParams();
       if (filters.status) params.set("status", filters.status);
@@ -31,6 +32,34 @@ export const dashboardService = {
       }
     } catch (error) {
       console.error("API call /api/dashboard/trend failed:", error);
+    }
+
+    return [];
+  },
+
+  async getMonthlyCumulativeTrend(
+    lokasi: string,
+    groupCost?: string
+  ): Promise<MonthlyCumulativePoint[]> {
+    try {
+      if (!lokasi) return [];
+      const params = new URLSearchParams({ lokasi });
+      if (groupCost && groupCost !== "all") {
+        params.set("groupCost", groupCost);
+      }
+
+      const res = await fetch(`/api/dashboard/trend-monthly?${params.toString()}`, {
+        cache: "no-store",
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          return data;
+        }
+      }
+    } catch (error) {
+      console.error("API call /api/dashboard/trend-monthly failed:", error);
     }
 
     return [];
