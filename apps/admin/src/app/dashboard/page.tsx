@@ -34,13 +34,22 @@ import {
   ArrowRight,
   ArrowLeft,
   ChevronRight,
-  Citrus,
   Leaf,
   Search,
   Filter,
 } from "lucide-react";
 
-type CategoryId = "nanas" | "pepaya" | "othercrop" | "bibit" | "overhead";
+type CategoryId = "nanas" | "othercrop" | "bibit" | "overhead";
+
+const DEPRECATED_DASHBOARD_CODES = new Set([
+  "pepaya_wip",
+  "pepaya_hpp",
+  "pepaya_sulam",
+  "bibit_wip_sucker",
+  "bibit_hpp_sucker",
+  "bibit_wip_storing",
+  "bibit_hpp_storing",
+]);
 
 interface CategoryMeta {
   id: CategoryId;
@@ -139,11 +148,10 @@ export default function AdminDashboardPage() {
     hppPg1AdminUrl,
   } = getDashboardNavConfig();
 
-  const pepayaBaseUrl = process.env.NEXT_PUBLIC_PEPAYA_URL || "http://localhost:3011";
   const otherCropBaseUrl = process.env.NEXT_PUBLIC_OTHER_CROP_URL || "http://localhost:3012";
   const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
 
-  // Definisi 5 Kategori
+  // Definisi 4 Kategori
   const categories: CategoryMeta[] = useMemo(
     () => [
       {
@@ -153,14 +161,6 @@ export default function AdminDashboardPage() {
         description:
           "Manajemen data WIP, HPP, master harga material, weed control, irigasi, dan sulam kebun nanas.",
         icon: Sprout,
-      },
-      {
-        id: "pepaya",
-        name: "Pepaya",
-        subtitle: "Perkebunan Pepaya PG 1",
-        description:
-          "Pengelolaan data operasional WIP, perhitungan HPP panen, dan evaluasi sulam kebun pepaya.",
-        icon: Citrus,
       },
       {
         id: "othercrop",
@@ -173,9 +173,9 @@ export default function AdminDashboardPage() {
       {
         id: "bibit",
         name: "Bibit",
-        subtitle: "Divisi Nursery & Storing Bibit",
+        subtitle: "Divisi Sucker & Nursery Bibit",
         description:
-          "Manajemen biaya WIP dan HPP pembibitan sucker serta fasilitas penanganan storing bibit.",
+          "Monitoring biaya WIP dan perhitungan HPP untuk bibit anakan (Sucker) serta pembibitan terpadu (Nursery).",
         icon: Layers,
       },
       {
@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
     []
   );
 
-  // Definisi Lengkap 19 Modul Dashboard
+  // Definisi Lengkap 14 Modul Dashboard
   const allDashboardsConfig: AdminDashboardModule[] = useMemo(
     () => [
       // ── 1. NANAS (6 Modul) ──
@@ -267,45 +267,7 @@ export default function AdminDashboardPage() {
         isHosted: true,
       },
 
-      // ── 2. PEPAYA (3 Modul) ──
-      {
-        code: "pepaya_wip",
-        category: "pepaya",
-        categoryName: "Pepaya",
-        name: "WIP",
-        subtitle: "Work In Process Pepaya",
-        desc: "Pengelolaan data aktivitas dan biaya pemeliharaan kebun pepaya",
-        url: `${pepayaBaseUrl}/wip`,
-        adminUrl: `${pepayaBaseUrl}/admin/wip`,
-        icon: Activity,
-        isHosted: false,
-      },
-      {
-        code: "pepaya_hpp",
-        category: "pepaya",
-        categoryName: "Pepaya",
-        name: "HPP",
-        subtitle: "Harga Pokok Produksi Pepaya",
-        desc: "Kalkulasi HPP panen dan evaluasi efisiensi produksi pepaya",
-        url: `${pepayaBaseUrl}/hpp`,
-        adminUrl: `${pepayaBaseUrl}/admin/hpp`,
-        icon: Banknote,
-        isHosted: false,
-      },
-      {
-        code: "pepaya_sulam",
-        category: "pepaya",
-        categoryName: "Pepaya",
-        name: "Evaluasi Sulam",
-        subtitle: "Penyulaman Kebun Pepaya",
-        desc: "Pengawasan biaya penggunaan bibit dan tenaga kerja sulam pepaya",
-        url: `${pepayaBaseUrl}/sulam`,
-        adminUrl: `${pepayaBaseUrl}/admin/sulam`,
-        icon: Sprout,
-        isHosted: false,
-      },
-
-      // ── 3. OTHERCROP (3 Modul) ──
+      // ── 2. OTHERCROP (3 Modul) ──
       {
         code: "othercrop_wip",
         category: "othercrop",
@@ -343,57 +305,33 @@ export default function AdminDashboardPage() {
         isHosted: false,
       },
 
-      // ── 4. BIBIT (4 Modul) ──
+      // ── 3. BIBIT (2 Modul) ──
       {
-        code: "bibit_wip_sucker",
+        code: "bibit_sucker",
         category: "bibit",
         categoryName: "Bibit",
-        name: "WIP Sucker",
-        subtitle: "Work In Process Sucker",
-        desc: "Pengendalian biaya penyediaan lahan & persiapan bibit sucker",
-        url: `${bibitBaseUrl}/wip-sucker`,
-        adminUrl: `${bibitBaseUrl}/admin/wip-sucker`,
-        icon: Activity,
+        name: "Sucker",
+        subtitle: "WIP & HPP Bibit Sucker",
+        desc: "Monitoring biaya penyediaan, sortasi, dan perawatan bibit sucker (WIP) serta perhitungan harga pokok per batang bibit siap tanam (HPP).",
+        url: `${bibitBaseUrl}/sucker`,
+        adminUrl: `${bibitBaseUrl}/admin/sucker`,
+        icon: Sprout,
         isHosted: false,
       },
       {
-        code: "bibit_hpp_sucker",
+        code: "bibit_nursery",
         category: "bibit",
         categoryName: "Bibit",
-        name: "HPP Sucker",
-        subtitle: "Harga Pokok Produksi Sucker",
-        desc: "Perhitungan HPP bibit sucker siap distribusi dan tanam",
-        url: `${bibitBaseUrl}/hpp-sucker`,
-        adminUrl: `${bibitBaseUrl}/admin/hpp-sucker`,
-        icon: Banknote,
-        isHosted: false,
-      },
-      {
-        code: "bibit_wip_storing",
-        category: "bibit",
-        categoryName: "Bibit",
-        name: "WIP Storing",
-        subtitle: "Work In Process Storing Bibit",
-        desc: "Monitoring biaya fasilitas penyimpanan & karantina bibit",
-        url: `${bibitBaseUrl}/wip-storing`,
-        adminUrl: `${bibitBaseUrl}/admin/wip-storing`,
-        icon: Boxes,
-        isHosted: false,
-      },
-      {
-        code: "bibit_hpp_storing",
-        category: "bibit",
-        categoryName: "Bibit",
-        name: "HPP Storing",
-        subtitle: "Harga Pokok Storing Bibit",
-        desc: "Analisis total biaya penanganan bibit sebelum didistribusikan",
-        url: `${bibitBaseUrl}/hpp-storing`,
-        adminUrl: `${bibitBaseUrl}/admin/hpp-storing`,
-        icon: Banknote,
+        name: "Nursery",
+        subtitle: "WIP & HPP Nursery Bibit",
+        desc: "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta perhitungan harga pokok bibit siap tanam (HPP).",
+        url: `${bibitBaseUrl}/nursery`,
+        adminUrl: `${bibitBaseUrl}/admin/nursery`,
+        icon: Leaf,
         isHosted: false,
       },
 
-      // ── 5. OVERHEAD (3 Modul) ──
+      // ── 4. OVERHEAD (3 Modul) ──
       {
         code: "capex",
         category: "overhead",
@@ -440,7 +378,6 @@ export default function AdminDashboardPage() {
       weedControlUrl,
       irigasiUrl,
       sulamUrl,
-      pepayaBaseUrl,
       otherCropBaseUrl,
       bibitBaseUrl,
       capexUrl,
@@ -636,7 +573,9 @@ export default function AdminDashboardPage() {
       password: "",
       role: userToEdit.role,
       status: userToEdit.status,
-      dashboardCodes: userToEdit.allowedDashboards || [],
+      dashboardCodes: (userToEdit.allowedDashboards || []).filter(
+        (code) => !DEPRECATED_DASHBOARD_CODES.has(code)
+      ),
     });
     setModalError("");
     setIsModalOpen(true);
@@ -717,12 +656,16 @@ export default function AdminDashboardPage() {
       );
     }
 
-    if (!allowedDashboards || allowedDashboards.length === 0) {
+    const visibleDashboards = (allowedDashboards || []).filter(
+      (code) => !DEPRECATED_DASHBOARD_CODES.has(code)
+    );
+
+    if (visibleDashboards.length === 0) {
       return <span className="text-[#89938D] italic">Tidak ada akses</span>;
     }
 
     const grouped: { [key: string]: string[] } = {};
-    for (const code of allowedDashboards) {
+    for (const code of visibleDashboards) {
       const dash = allDashboardsConfig.find((d) => d.code === code);
       if (dash) {
         if (!grouped[dash.categoryName]) grouped[dash.categoryName] = [];

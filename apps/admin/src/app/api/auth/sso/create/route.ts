@@ -12,19 +12,13 @@ const ALLOWED_DASHBOARD_CODES = [
   "weed_control",
   "irigasi",
   "sulam",
-  // Pepaya
-  "pepaya_wip",
-  "pepaya_hpp",
-  "pepaya_sulam",
   // OtherCrop
   "othercrop_wip",
   "othercrop_hpp",
   "othercrop_sulam",
   // Bibit
-  "bibit_wip_sucker",
-  "bibit_hpp_sucker",
-  "bibit_wip_storing",
-  "bibit_hpp_storing",
+  "bibit_sucker",
+  "bibit_nursery",
   // Overhead
   "capex",
   "opex",

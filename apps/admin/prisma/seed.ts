@@ -7,12 +7,20 @@ async function main() {
   const hashedPassword = await bcrypt.hash("admin123", 10);
 
   const wipAccUrl = process.env.NEXT_PUBLIC_WIP_ACC_URL || process.env.NEXT_PUBLIC_WIP_URL || "http://localhost:3001";
-  const wipPg1Url = process.env.NEXT_PUBLIC_WIP_PG1_URL || process.env.NEXT_PUBLIC_DASHBOARD_A_URL || "http://localhost:3002";
-  const hppPg1Url = process.env.NEXT_PUBLIC_HPP_PG1_URL || process.env.NEXT_PUBLIC_DASHBOARD_B_URL || "http://localhost:3003";
-  const hppM3Url = process.env.NEXT_PUBLIC_HPP_M3_URL || process.env.NEXT_PUBLIC_DASHBOARD_C_URL || "http://localhost:3004";
+  const hppUrl = process.env.NEXT_PUBLIC_HPP_PG1_URL || process.env.NEXT_PUBLIC_DASHBOARD_B_URL || "http://localhost:3003";
+  const capexUrl = process.env.NEXT_PUBLIC_CAPEX_URL || "http://localhost:3002";
+  const opexUrl = process.env.NEXT_PUBLIC_OPEX_URL || "http://localhost:3005";
+  const irigasiUrl = process.env.NEXT_PUBLIC_IRIGASI_URL || "http://localhost:3006";
+  const sulamUrl = process.env.NEXT_PUBLIC_SULAM_URL || "http://localhost:3007";
+  const weedControlUrl = process.env.NEXT_PUBLIC_WEED_CONTROL_URL || "http://localhost:3008";
+  const hargaMaterialUrl = process.env.NEXT_PUBLIC_HARGA_MATERIAL_URL || "http://localhost:3009";
+  const pollPg1Url = process.env.NEXT_PUBLIC_POLL_PG1_URL || "http://localhost:3010";
+  const otherCropBaseUrl = process.env.NEXT_PUBLIC_OTHER_CROP_URL || "http://localhost:3012";
+  const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
 
-  // 1. Seed Master Dashboards (9 Modul Dashboard GGF AgroMetric)
+  // 1. Seed Master Dashboards (14 Modul Dashboard sesuai Portal)
   const dashboards = [
+    // Nanas
     {
       code: "wip",
       name: "Dashboard WIP (Cost Control)",
@@ -23,57 +31,95 @@ async function main() {
     {
       code: "hpp",
       name: "Dashboard HPP (Harga Pokok Produksi)",
-      adminUrl: `${wipPg1Url}/admin`,
-      publicUrl: wipPg1Url,
-      status: "DEVELOPMENT",
+      adminUrl: `${hppUrl}/admin`,
+      publicUrl: hppUrl,
+      status: "ACTIVE",
     },
     {
-      code: "capex",
-      name: "Dashboard Capex (Capital Expenditure)",
-      adminUrl: `${hppPg1Url}/admin`,
-      publicUrl: hppPg1Url,
-      status: "DEVELOPMENT",
+      code: "harga_material",
+      name: "Dashboard Harga Material (Master Logistik)",
+      adminUrl: `${hargaMaterialUrl}/admin`,
+      publicUrl: hargaMaterialUrl,
+      status: "ACTIVE",
     },
     {
-      code: "opex",
-      name: "Dashboard Opex (Operational Expenditure)",
-      adminUrl: `${hppM3Url}/admin`,
-      publicUrl: hppM3Url,
+      code: "weed_control",
+      name: "Dashboard Weed Control (Pengendalian Gulma)",
+      adminUrl: `${weedControlUrl}/admin`,
+      publicUrl: weedControlUrl,
       status: "ACTIVE",
     },
     {
       code: "irigasi",
       name: "Dashboard Irigasi (Pengairan & Pump)",
-      adminUrl: "http://localhost:3006/admin",
-      publicUrl: "http://localhost:3006",
+      adminUrl: `${irigasiUrl}/admin`,
+      publicUrl: irigasiUrl,
       status: "DEVELOPMENT",
     },
     {
       code: "sulam",
       name: "Dashboard Sulam (Pemeliharaan Tanaman)",
-      adminUrl: "http://localhost:3007/admin",
-      publicUrl: "http://localhost:3007",
+      adminUrl: `${sulamUrl}/admin`,
+      publicUrl: sulamUrl,
+      status: "ACTIVE",
+    },
+    // OtherCrop
+    {
+      code: "othercrop_wip",
+      name: "Dashboard WIP OtherCrop",
+      adminUrl: `${otherCropBaseUrl}/admin/wip`,
+      publicUrl: `${otherCropBaseUrl}/wip`,
       status: "DEVELOPMENT",
     },
     {
-      code: "weed_control",
-      name: "Dashboard Weed Control (Pengendalian Gulma)",
-      adminUrl: "http://localhost:3008/admin",
-      publicUrl: "http://localhost:3008",
+      code: "othercrop_hpp",
+      name: "Dashboard HPP OtherCrop",
+      adminUrl: `${otherCropBaseUrl}/admin/hpp`,
+      publicUrl: `${otherCropBaseUrl}/hpp`,
       status: "DEVELOPMENT",
     },
     {
-      code: "harga_material",
-      name: "Dashboard Harga Material (Master Logistik)",
-      adminUrl: "http://localhost:3009/admin",
-      publicUrl: "http://localhost:3009",
+      code: "othercrop_sulam",
+      name: "Dashboard Sulam OtherCrop",
+      adminUrl: `${otherCropBaseUrl}/admin/sulam`,
+      publicUrl: `${otherCropBaseUrl}/sulam`,
       status: "DEVELOPMENT",
+    },
+    // Bibit
+    {
+      code: "bibit_sucker",
+      name: "Dashboard Sucker (WIP & HPP Bibit Sucker)",
+      adminUrl: `${bibitBaseUrl}/admin/sucker`,
+      publicUrl: `${bibitBaseUrl}/sucker`,
+      status: "DEVELOPMENT",
+    },
+    {
+      code: "bibit_nursery",
+      name: "Dashboard Nursery (WIP & HPP Nursery Bibit)",
+      adminUrl: `${bibitBaseUrl}/admin/nursery`,
+      publicUrl: `${bibitBaseUrl}/nursery`,
+      status: "DEVELOPMENT",
+    },
+    // Overhead
+    {
+      code: "capex",
+      name: "Dashboard Capex (Capital Expenditure)",
+      adminUrl: `${capexUrl}/admin/upload`,
+      publicUrl: capexUrl,
+      status: "ACTIVE",
+    },
+    {
+      code: "opex",
+      name: "Dashboard Opex (Operational Expenditure)",
+      adminUrl: `${opexUrl}/admin`,
+      publicUrl: opexUrl,
+      status: "ACTIVE",
     },
     {
       code: "poll_pg1",
       name: "Dashboard Poll PG 1 (Armada & Transportasi)",
-      adminUrl: "http://localhost:3010/admin",
-      publicUrl: "http://localhost:3010",
+      adminUrl: `${pollPg1Url}/admin`,
+      publicUrl: pollPg1Url,
       status: "DEVELOPMENT",
     },
   ];
