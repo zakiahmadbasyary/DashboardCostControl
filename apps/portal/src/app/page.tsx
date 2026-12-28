@@ -103,7 +103,7 @@ export default function PortalHomePage() {
       name: "Bibit",
       subtitle: "Divisi Sucker & Nursery Bibit",
       description:
-        "Monitoring biaya WIP dan perhitungan HPP untuk bibit anakan (Sucker) serta pembibitan terpadu (Nursery).",
+        "Perhitungan biaya WIP dan HPP pembibitan Sucker (ditanam hingga panen buah) serta Nursery (perbanyakan stok bibit).",
       icon: Layers,
       badge: "2 Modul (1 Aktif)",
       totalModules: 2,
@@ -233,7 +233,7 @@ export default function PortalHomePage() {
         name: "Sucker",
         subtitle: "WIP & HPP Bibit Sucker",
         description:
-          "Monitoring biaya penyediaan, sortasi, dan perawatan bibit sucker (WIP) serta perhitungan harga pokok per batang bibit siap tanam (HPP).",
+          "Menghitung biaya WIP dan HPP penanaman bibit sucker yang dibudidayakan hingga menghasilkan panen buah.",
         url: `${bibitBaseUrl}/sucker`,
         icon: Sprout,
         badge: "Pembibitan",
@@ -244,7 +244,7 @@ export default function PortalHomePage() {
         name: "Nursery",
         subtitle: "WIP & HPP Nursery Bibit",
         description:
-          "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta perhitungan harga pokok bibit siap tanam (HPP).",
+          "Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit.",
         url: nurseryUrl,
         icon: Leaf,
         badge: "Nursery",

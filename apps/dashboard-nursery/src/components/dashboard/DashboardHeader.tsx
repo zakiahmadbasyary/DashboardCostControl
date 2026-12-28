@@ -31,7 +31,7 @@ export default function DashboardHeader() {
       subtitle: "WIP & HPP Bibit Sucker",
       url: `${bibitBaseUrl}/sucker`,
       description:
-        "Monitoring biaya penyediaan, sortasi, dan perawatan bibit sucker (WIP) serta HPP bibit siap tanam.",
+        "Menghitung biaya WIP dan HPP penanaman bibit sucker yang dibudidayakan hingga menghasilkan panen buah.",
       icon: Sprout,
       isHosted: false,
     },
@@ -41,7 +41,7 @@ export default function DashboardHeader() {
       subtitle: "WIP & HPP Nursery Bibit",
       url: nurseryUrl,
       description:
-        "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta HPP bibit.",
+        "Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit.",
       icon: Leaf,
       isHosted: true,
     },

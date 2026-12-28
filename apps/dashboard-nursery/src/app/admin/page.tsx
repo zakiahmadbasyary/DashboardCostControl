@@ -30,7 +30,8 @@ export default function AdminNurseryPage() {
               Panel Admin — Bibit Nursery
             </h1>
             <p className="text-xs sm:text-sm text-[#5F6B63] mt-1">
-              Pengelolaan data WIP pembibitan area nursery dan perhitungan HPP bibit siap tanam.
+              Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi
+              stok bibit.
             </p>
           </div>
         </div>

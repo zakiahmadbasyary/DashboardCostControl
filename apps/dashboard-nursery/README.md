@@ -1,6 +1,6 @@
 # Dashboard Bibit Nursery (`apps/dashboard-nursery`)
 
-Aplikasi modul **Bibit Nursery** untuk monitoring biaya WIP pembibitan di area nursery dan perhitungan HPP bibit siap tanam pada kategori **Bibit**, berjalan pada **Port `3011`**.
+Aplikasi modul **Bibit Nursery** untuk menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit pada kategori **Bibit**, berjalan pada **Port `3011`**.
 
 ---
 
