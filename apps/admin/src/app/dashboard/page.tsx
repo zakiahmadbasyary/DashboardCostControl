@@ -144,6 +144,7 @@ export default function AdminDashboardPage() {
     weedControlUrl,
     hargaMaterialUrl,
     pollPg1Url,
+    nurseryUrl,
     wipAccAdminUrl,
     hppPg1AdminUrl,
   } = getDashboardNavConfig();
@@ -325,10 +326,10 @@ export default function AdminDashboardPage() {
         name: "Nursery",
         subtitle: "WIP & HPP Nursery Bibit",
         desc: "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta perhitungan harga pokok bibit siap tanam (HPP).",
-        url: `${bibitBaseUrl}/nursery`,
-        adminUrl: `${bibitBaseUrl}/admin/nursery`,
+        url: nurseryUrl,
+        adminUrl: `${nurseryUrl}/admin`,
         icon: Leaf,
-        isHosted: false,
+        isHosted: true,
       },
 
       // ── 4. OVERHEAD (3 Modul) ──
@@ -380,6 +381,7 @@ export default function AdminDashboardPage() {
       sulamUrl,
       otherCropBaseUrl,
       bibitBaseUrl,
+      nurseryUrl,
       capexUrl,
       opexUrl,
       pollPg1Url,
@@ -835,7 +837,7 @@ export default function AdminDashboardPage() {
               <div className="text-[#5F6B63] font-medium">Akses Terdaftar</div>
               <div className="font-bold text-[#16823B]">
                 {isSuperAdmin
-                  ? "5 Kategori • 19 Modul (Super)"
+                  ? "4 Kategori • 14 Modul (Super)"
                   : `${currentUser?.allowedDashboards.length} Modul Diizinkan`}
               </div>
             </div>
@@ -888,7 +890,7 @@ export default function AdminDashboardPage() {
         {/* ========================================================================= */}
         {activeTab === "dashboards" && (
           <div className="space-y-6">
-            {/* TAHAP 1: PILIHAN 5 KATEGORI KOMODITAS & DIVISI */}
+            {/* TAHAP 1: PILIHAN 4 KATEGORI KOMODITAS & DIVISI */}
             {selectedCategory === null && (
               <div className="space-y-6 animate-in fade-in duration-200">
                 <div className="flex items-center justify-between">
@@ -901,7 +903,7 @@ export default function AdminDashboardPage() {
                     </p>
                   </div>
                   <span className="text-xs font-bold text-[#16823B] bg-[#EAF3EC] px-3 py-1 rounded-full border border-[#CBE0D1] hidden sm:inline-block">
-                    5 Kategori Komoditas
+                    4 Kategori Komoditas
                   </span>
                 </div>
 

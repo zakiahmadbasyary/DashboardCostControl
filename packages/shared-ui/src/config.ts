@@ -20,6 +20,7 @@ export interface DashboardNavConfig {
   weedControlUrl: string;
   hargaMaterialUrl: string;
   pollPg1Url: string;
+  nurseryUrl: string;
   wipPg1Url: string;
   hppPg1Url: string;
   hppM3Url: string;
@@ -59,6 +60,7 @@ export const getDashboardNavConfig = (): DashboardNavConfig => {
     process.env.NEXT_PUBLIC_WEED_CONTROL_URL || "http://localhost:3008";
   const hargaMaterialUrl = process.env.NEXT_PUBLIC_HARGA_MATERIAL_URL || "http://localhost:3009";
   const pollPg1Url = process.env.NEXT_PUBLIC_POLL_PG1_URL || "http://localhost:3010";
+  const nurseryUrl = process.env.NEXT_PUBLIC_NURSERY_URL || "http://localhost:3011";
 
   const wipPg1Url = process.env.NEXT_PUBLIC_WIP_PG1_URL || hppUrl;
   const hppPg1Url = process.env.NEXT_PUBLIC_HPP_PG1_URL || hppUrl;
@@ -138,6 +140,13 @@ export const getDashboardNavConfig = (): DashboardNavConfig => {
         description: "Pengendalian biaya operasional yang dilakukan untuk keperluan general",
         isHosted: false,
       },
+      {
+        key: "bibit_nursery",
+        label: "Bibit Nursery",
+        url: nurseryUrl,
+        description: "WIP & HPP Pembibitan Area Nursery (Tahap Pembuatan)",
+        isHosted: true,
+      },
     ],
     portalUrl,
     mainEstatePortalUrl,
@@ -151,6 +160,7 @@ export const getDashboardNavConfig = (): DashboardNavConfig => {
     weedControlUrl,
     hargaMaterialUrl,
     pollPg1Url,
+    nurseryUrl,
     wipPg1Url,
     hppPg1Url,
     hppM3Url,

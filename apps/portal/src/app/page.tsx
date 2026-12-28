@@ -67,6 +67,7 @@ export default function PortalHomePage() {
     weedControlUrl,
     hargaMaterialUrl,
     pollPg1Url,
+    nurseryUrl,
     adminUrl,
   } = getDashboardNavConfig();
 
@@ -104,9 +105,9 @@ export default function PortalHomePage() {
       description:
         "Monitoring biaya WIP dan perhitungan HPP untuk bibit anakan (Sucker) serta pembibitan terpadu (Nursery).",
       icon: Layers,
-      badge: "2 Modul (Tahap Pembuatan)",
+      badge: "2 Modul (1 Aktif)",
       totalModules: 2,
-      activeModules: 0,
+      activeModules: 1,
     },
     {
       id: "overhead",
@@ -244,10 +245,10 @@ export default function PortalHomePage() {
         subtitle: "WIP & HPP Nursery Bibit",
         description:
           "Monitoring biaya media tanam, pemupukan, irigasi, dan rawat pembibitan di area nursery (WIP) serta perhitungan harga pokok bibit siap tanam (HPP).",
-        url: `${bibitBaseUrl}/nursery`,
+        url: nurseryUrl,
         icon: Leaf,
         badge: "Nursery",
-        isHosted: false,
+        isHosted: true,
       },
     ],
     overhead: [

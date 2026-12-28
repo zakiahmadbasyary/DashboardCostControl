@@ -20,6 +20,7 @@
     "dev:weed-control": "npm run dev --workspace=apps/dashboard-weed-control",
     "dev:harga-material": "npm run dev --workspace=apps/dashboard-harga-material",
     "dev:poll-pg1": "npm run dev --workspace=apps/dashboard-poll-pg1",
+    "dev:nursery": "npm run dev --workspace=apps/dashboard-nursery",
     "dev:admin": "npm run dev --workspace=apps/admin",
     "dev:portal": "npm run dev --workspace=apps/portal"
   },

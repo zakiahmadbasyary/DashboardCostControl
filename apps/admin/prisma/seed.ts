@@ -17,6 +17,7 @@ async function main() {
   const pollPg1Url = process.env.NEXT_PUBLIC_POLL_PG1_URL || "http://localhost:3010";
   const otherCropBaseUrl = process.env.NEXT_PUBLIC_OTHER_CROP_URL || "http://localhost:3012";
   const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
+  const nurseryUrl = process.env.NEXT_PUBLIC_NURSERY_URL || "http://localhost:3011";
 
   // 1. Seed Master Dashboards (14 Modul Dashboard sesuai Portal)
   const dashboards = [
@@ -96,9 +97,9 @@ async function main() {
     {
       code: "bibit_nursery",
       name: "Dashboard Nursery (WIP & HPP Nursery Bibit)",
-      adminUrl: `${bibitBaseUrl}/admin/nursery`,
-      publicUrl: `${bibitBaseUrl}/nursery`,
-      status: "DEVELOPMENT",
+      adminUrl: `${nurseryUrl}/admin`,
+      publicUrl: nurseryUrl,
+      status: "ACTIVE",
     },
     // Overhead
     {
