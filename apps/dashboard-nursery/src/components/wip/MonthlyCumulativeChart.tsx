@@ -2,8 +2,8 @@
 
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -124,16 +124,10 @@ export default function MonthlyCumulativeChart({
       ) : (
         <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
+            <BarChart
               data={data}
               margin={{ top: 10, right: 16, left: 4, bottom: 24 }}
             >
-              <defs>
-                <linearGradient id="nurseryCumulativeFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#16823B" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#16823B" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#EAEFEF" vertical={false} />
               <XAxis dataKey="label" stroke="#5F6B63" fontSize={11} tickLine={false} />
               <YAxis
@@ -151,17 +145,14 @@ export default function MonthlyCumulativeChart({
                 }}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Area
-                type="monotone"
+              <Bar
                 dataKey="cumulativeCostHaJuta"
                 name="Kumulatif Cost / Ha (Juta Rp)"
-                stroke="#16823B"
-                strokeWidth={2.5}
-                fill="url(#nurseryCumulativeFill)"
-                dot={{ r: 4, fill: "#16823B", stroke: "#ffffff", strokeWidth: 1.5 }}
-                activeDot={{ r: 6, fill: "#16823B", stroke: "#ffffff", strokeWidth: 2 }}
+                fill="#16823B"
+                radius={[6, 6, 0, 0]}
+                maxBarSize={48}
               />
-            </AreaChart>
+            </BarChart>
           </ResponsiveContainer>
         </div>
       )}
