@@ -264,12 +264,14 @@ export default function AdminPreviewPage() {
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const tabs = scope === "wip" ? WIP_TABS : HPP_TABS;
   const activeTabMeta = tabs.find((t) => t.key === activeTable) || tabs[0];
 
   const loadPreview = useCallback(async () => {
     setLoading(true);
+    setErrorMessage(null);
     try {
       const res = await nurseryAdminService.getPreview({
         scope,
@@ -282,6 +284,9 @@ export default function AdminPreviewPage() {
         periode: filterPeriode,
         tahun: filterTahun,
       });
+      if (!res.success) {
+        setErrorMessage(res.message || res.error || "Gagal memuat data preview.");
+      }
       setRows(res.data || []);
       setTotalRecords(res.total || 0);
       setTotalPages(res.totalPages || 1);
@@ -405,6 +410,11 @@ export default function AdminPreviewPage() {
         </div>
 
         {/* Search & Filter Row */}
+        {errorMessage && (
+          <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">
+            {errorMessage}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
             <div className="relative w-full max-w-sm">

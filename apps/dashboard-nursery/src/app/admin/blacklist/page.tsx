@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { safeParseJson } from "@/services/nurseryAdminService";
 import {
   Ban,
   Plus,
@@ -52,9 +53,19 @@ export default function AdminBlacklistPage() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/excluded-activities", { cache: "no-store" });
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
+      const { parsed: json } = await safeParseJson<{
+        success?: boolean;
+        data?: ExcludedItem[];
+        message?: string;
+        error?: string;
+      }>(res);
+      if (json?.success && Array.isArray(json.data)) {
         setExcludedList(json.data);
+      } else if (!res.ok) {
+        setMessage({
+          type: "error",
+          text: json?.message || json?.error || `Gagal memuat data blacklist (HTTP ${res.status}).`,
+        });
       }
     } catch (err) {
       console.error("Error loading blacklist:", err);
@@ -88,11 +99,18 @@ export default function AdminBlacklistPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: valid }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        setMessage({ type: "error", text: json.message || "Gagal menyimpan blacklist." });
+      const { parsed: json } = await safeParseJson<{
+        success?: boolean;
+        message?: string;
+        error?: string;
+      }>(res);
+      if (!res.ok || !json?.success) {
+        setMessage({
+          type: "error",
+          text: json?.message || json?.error || `Gagal menyimpan blacklist (HTTP ${res.status}).`,
+        });
       } else {
-        setMessage({ type: "success", text: json.message });
+        setMessage({ type: "success", text: json.message || "Berhasil disimpan." });
         setInputRows(createEmptyRows());
         fetchList();
       }
@@ -132,8 +150,8 @@ export default function AdminBlacklistPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: item.id, isActive: !item.isActive }),
       });
-      const json = await res.json();
-      if (json.success) {
+      const { parsed: json } = await safeParseJson<{ success?: boolean }>(res);
+      if (json?.success) {
         setExcludedList((prev) =>
           prev.map((x) => (x.id === item.id ? { ...x, isActive: !item.isActive } : x))
         );
@@ -152,11 +170,20 @@ export default function AdminBlacklistPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids }),
       });
-      const json = await res.json();
-      if (json.success) {
-        setMessage({ type: "success", text: json.message });
+      const { parsed: json } = await safeParseJson<{
+        success?: boolean;
+        message?: string;
+        error?: string;
+      }>(res);
+      if (json?.success) {
+        setMessage({ type: "success", text: json.message || "Berhasil dihapus." });
         setSelectedIds([]);
         fetchList();
+      } else {
+        setMessage({
+          type: "error",
+          text: json?.message || json?.error || `Gagal menghapus data (HTTP ${res.status}).`,
+        });
       }
     } finally {
       setDeleting(false);

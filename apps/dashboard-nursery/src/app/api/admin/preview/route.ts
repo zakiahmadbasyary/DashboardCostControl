@@ -366,9 +366,17 @@ export async function GET(request: NextRequest) {
     const totalPages = Math.ceil(total / limit) || 1;
     return NextResponse.json({ success: true, data, total, page, limit, totalPages, filterOptions });
   } catch (error: unknown) {
-    console.error("Error in Nursery preview API:", error);
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("Error in Nursery preview API:", errMsg);
+    const isAuthOrDbMissing =
+      errMsg.includes("Authentication failed") || errMsg.includes("does not exist");
     return NextResponse.json(
-      { success: false, message: "Gagal memuat data preview." },
+      {
+        success: false,
+        message: isAuthOrDbMissing
+          ? "Koneksi database Nursery gagal. Periksa DATABASE_URL di .env dan pastikan database costcontrol_nursery sudah dibuat serta di-push (db:push)."
+          : "Gagal memuat data preview.",
+      },
       { status: 500 }
     );
   }

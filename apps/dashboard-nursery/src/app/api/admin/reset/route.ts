@@ -80,7 +80,8 @@ export async function POST(request: NextRequest) {
       message: `Berhasil mengosongkan ${label}! ${deletedCount.toLocaleString("id-ID")} baris data dihapus.`,
     });
   } catch (error: unknown) {
-    console.error("Error in Nursery reset API:", error);
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error("Error in Nursery reset API:", errMsg);
     return NextResponse.json(
       { success: false, message: "Gagal mengosongkan data karena kesalahan server internal." },
       { status: 500 }

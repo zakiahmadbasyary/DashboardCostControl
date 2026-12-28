@@ -8,7 +8,7 @@ export async function GET() {
     });
     return NextResponse.json({ success: true, data: items });
   } catch (error: unknown) {
-    console.error("Error fetching Nursery excluded activities:", error);
+    console.error("Error fetching Nursery excluded activities:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { success: false, data: [], message: "Gagal memuat data blacklist aktivitas." },
       { status: 500 }
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       message: `Berhasil menyimpan ${results.length} aktivitas ke daftar blacklist.`,
     });
   } catch (error: unknown) {
-    console.error("Error saving Nursery excluded activities:", error);
+    console.error("Error saving Nursery excluded activities:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { success: false, message: "Terjadi kesalahan saat menyimpan blacklist aktivitas." },
       { status: 500 }
@@ -93,7 +93,7 @@ export async function PATCH(request: NextRequest) {
       message: `Status aktivitas ${updated.kodeAktivitas} berhasil diperbarui.`,
     });
   } catch (error: unknown) {
-    console.error("Error updating Nursery excluded activity status:", error);
+    console.error("Error updating Nursery excluded activity status:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { success: false, message: "Gagal memperbarui status aktivitas." },
       { status: 500 }
@@ -125,7 +125,7 @@ export async function DELETE(request: NextRequest) {
       message: `Berhasil menghapus ${deleteResult.count} aktivitas dari daftar blacklist.`,
     });
   } catch (error: unknown) {
-    console.error("Error deleting Nursery excluded activities:", error);
+    console.error("Error deleting Nursery excluded activities:", error instanceof Error ? error.message : String(error));
     return NextResponse.json(
       { success: false, message: "Gagal menghapus aktivitas dari blacklist." },
       { status: 500 }

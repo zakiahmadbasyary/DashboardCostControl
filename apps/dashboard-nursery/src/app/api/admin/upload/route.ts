@@ -71,8 +71,8 @@ export async function POST(request: NextRequest) {
       { status: result.statusCode || (result.success ? 200 : 400) }
     );
   } catch (error: unknown) {
-    console.error("Error in Nursery upload API:", error);
     const msg = error instanceof Error ? error.message : String(error);
+    console.error("Error in Nursery upload API:", msg);
     let userMessage = "Gagal memproses import data. Silakan periksa format file Anda.";
     if (msg.toLowerCase().includes("timeout") || msg.toLowerCase().includes("timed out")) {
       userMessage = "Proses penyimpanan melebihi batas waktu (Database Timeout).";

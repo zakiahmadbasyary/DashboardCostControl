@@ -10,6 +10,8 @@ export interface UploadProgress {
 
 export interface PreviewResponse {
   success: boolean;
+  message?: string;
+  error?: string;
   data: Record<string, unknown>[];
   total: number;
   page: number;
@@ -21,6 +23,24 @@ export interface PreviewResponse {
     periodeList?: number[];
     tahunList?: number[];
   };
+}
+
+/**
+ * Safely parse a fetch Response as JSON without throwing `Unexpected end of JSON input`
+ * when the server returns an empty body, redirect, or HTML error page.
+ */
+export async function safeParseJson<T = Record<string, unknown>>(
+  res: Response
+): Promise<{ parsed: T | null; rawText: string }> {
+  try {
+    const rawText = await res.text();
+    if (!rawText || !rawText.trim()) {
+      return { parsed: null, rawText: "" };
+    }
+    return { parsed: JSON.parse(rawText) as T, rawText };
+  } catch {
+    return { parsed: null, rawText: "" };
+  }
 }
 
 export const nurseryAdminService = {
@@ -57,14 +77,23 @@ export const nurseryAdminService = {
         body: formData,
       });
 
-      const json = await res.json();
-      if (!res.ok || !json.success) {
+      const { parsed, rawText } = await safeParseJson<{
+        success?: boolean;
+        message?: string;
+        error?: string;
+      }>(res);
+
+      if (!res.ok || !parsed?.success) {
+        const fallbackMsg =
+          parsed?.message ||
+          parsed?.error ||
+          (rawText ? rawText.slice(0, 180) : `HTTP ${res.status}: Respons server tidak valid.`);
         onProgress({
           fileName: file.name,
           fileSize: file.size,
           status: "error",
           progressPercentage: 100,
-          message: json.message || "Gagal memproses berkas Excel.",
+          message: fallbackMsg,
         });
         return;
       }
@@ -74,7 +103,7 @@ export const nurseryAdminService = {
         fileSize: file.size,
         status: "success",
         progressPercentage: 100,
-        message: json.message,
+        message: parsed.message || "Berhasil mengunggah data.",
       });
     } catch (error) {
       onProgress({
@@ -82,7 +111,10 @@ export const nurseryAdminService = {
         fileSize: file.size,
         status: "error",
         progressPercentage: 100,
-        message: error instanceof Error ? error.message : "Terjadi kesalahan jaringan saat mengunggah.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Terjadi kesalahan jaringan saat mengunggah.",
       });
     }
   },
@@ -91,16 +123,30 @@ export const nurseryAdminService = {
     scope: NurseryScope,
     category: string
   ): Promise<{ success: boolean; message: string }> {
-    const res = await fetch("/api/admin/reset", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scope, category }),
-    });
-    const json = await res.json();
-    return {
-      success: Boolean(res.ok && json.success),
-      message: json.message || "Gagal mengosongkan data.",
-    };
+    try {
+      const res = await fetch("/api/admin/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope, category }),
+      });
+      const { parsed } = await safeParseJson<{
+        success?: boolean;
+        message?: string;
+        error?: string;
+      }>(res);
+      return {
+        success: Boolean(res.ok && parsed?.success),
+        message:
+          parsed?.message ||
+          parsed?.error ||
+          `Gagal mengosongkan data (HTTP ${res.status}).`,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : "Gagal terhubung ke server.",
+      };
+    }
   },
 
   downloadTemplate(scope: NurseryScope, category: string) {
@@ -134,6 +180,18 @@ export const nurseryAdminService = {
     if (params.tahun && params.tahun !== "all") qs.set("tahun", params.tahun);
 
     const res = await fetch(`/api/admin/preview?${qs.toString()}`, { cache: "no-store" });
-    return res.json();
+    const { parsed } = await safeParseJson<PreviewResponse>(res);
+    if (!parsed) {
+      return {
+        success: false,
+        message: `Gagal memuat preview (HTTP ${res.status}).`,
+        data: [],
+        total: 0,
+        page: 1,
+        limit: params.limit || 50,
+        totalPages: 1,
+      };
+    }
+    return parsed;
   },
 };
