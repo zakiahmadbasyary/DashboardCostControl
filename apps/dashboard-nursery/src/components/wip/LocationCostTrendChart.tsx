@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
+import React, { useState, useRef } from "react";
 import { LocationTrendPoint } from "@/types/dashboard";
 import { BarChart3 } from "lucide-react";
 
@@ -20,53 +11,15 @@ interface LocationCostTrendChartProps {
   loading?: boolean;
 }
 
-interface CustomTooltipProps {
-  active?: boolean;
-  payload?: Array<{ payload: LocationTrendPoint }>;
+interface TooltipState {
+  item: LocationTrendPoint;
+  x: number;
+  y: number;
 }
 
-const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
-  if (!active || !payload || payload.length === 0) return null;
-  const item = payload[0]?.payload;
-  if (!item) return null;
-
-  return (
-    <div className="bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs min-w-[220px]">
-      <div className="font-bold text-[#17231B] pb-2 mb-2 border-b border-[#DDE5DF] flex items-center justify-between gap-2">
-        <span>
-          Lokasi: <strong className="text-[#16823B] font-extrabold">{item.lokasi}</strong>
-        </span>
-        <span className="text-[10px] bg-[#EAF3EC] text-[#16823B] border border-[#CBE0D1] px-2 py-0.5 rounded-full font-bold">
-          Umur {item.umur} Bln
-        </span>
-      </div>
-
-      <div className="space-y-1">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#5F6B63]">Wilayah / Luas:</span>
-          <span className="font-semibold text-[#17231B]">
-            {item.wilayah || "-"} • {item.luas.toLocaleString("id-ID")} Ha
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#5F6B63]">Cost / Ha:</span>
-          <span className="font-mono font-extrabold text-[#16823B]">
-            {item.costHaJuta.toLocaleString("id-ID")} Juta
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#5F6B63]">Detail Rp / Ha:</span>
-          <span className="font-mono text-[#17231B] font-semibold">
-            Rp {item.costHa.toLocaleString("id-ID")}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-2 pt-2 border-t border-[#EAEFEB] text-[10px] text-[#16823B] font-semibold text-center">
-        Klik bar untuk lihat kenaikan bulanan &amp; detail
-      </div>
-    </div>
-  );
+const formatJutaLabel = (val: number): string => {
+  if (!val || val <= 0) return "0";
+  return val.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 };
 
 export default function LocationCostTrendChart({
@@ -75,6 +28,53 @@ export default function LocationCostTrendChart({
   onSelectLokasi,
   loading,
 }: LocationCostTrendChartProps) {
+  const [hoveredLokasi, setHoveredLokasi] = useState<string | null>(null);
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const showTooltip = (
+    item: LocationTrendPoint,
+    e: React.MouseEvent<HTMLDivElement>
+  ) => {
+    setHoveredLokasi(item.lokasi);
+    if (!cardRef.current) return;
+    const cardRect = cardRef.current.getBoundingClientRect();
+    const targetRect = e.currentTarget.getBoundingClientRect();
+    const centerX = targetRect.left - cardRect.left + targetRect.width / 2;
+    const topY = targetRect.top - cardRect.top;
+
+    setTooltip({ item, x: centerX, y: topY });
+  };
+
+  const hideTooltip = () => {
+    setHoveredLokasi(null);
+    setTooltip(null);
+  };
+
+  const getTooltipStyle = (x: number, y: number) => {
+    const cardWidth = cardRef.current?.clientWidth || 600;
+    const tooltipWidth = 230;
+    const halfWidth = tooltipWidth / 2;
+    const padding = 14;
+
+    let clampedX = x;
+    let arrowOffset = 0;
+
+    if (x - halfWidth < padding) {
+      clampedX = halfWidth + padding;
+      arrowOffset = x - clampedX;
+    } else if (x + halfWidth > cardWidth - padding) {
+      clampedX = cardWidth - halfWidth - padding;
+      arrowOffset = x - clampedX;
+    }
+
+    return {
+      left: `${clampedX}px`,
+      top: `${Math.max(y - 10, 10)}px`,
+      arrowOffset,
+    };
+  };
+
   if (loading) {
     return (
       <div className="bg-white border border-[#DDE5DF] rounded-2xl p-6 shadow-xs h-[420px] flex flex-col justify-center items-center">
@@ -86,11 +86,18 @@ export default function LocationCostTrendChart({
     );
   }
 
+  const maxCostHaJuta = Math.max(...data.map((d) => d.costHaJuta), 1) * 1.22;
+
   return (
-    <div className="bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
-      <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+    <div
+      ref={cardRef}
+      onMouseLeave={hideTooltip}
+      className="relative bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-5"
+    >
+      {/* Card Header */}
+      <div className="flex flex-wrap items-start justify-between gap-2 pb-3.5 border-b border-[#DDE5DF]">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-[#16823B]/10 text-[#16823B]">
+          <div className="p-2 rounded-lg bg-[#16823B]/10 text-[#16823B] shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
           <div>
@@ -103,13 +110,18 @@ export default function LocationCostTrendChart({
           </div>
         </div>
 
-        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F8FAF9] border border-[#DDE5DF] text-[#5F6B63]">
-          {data.length} Lokasi
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#2C3830]">
+            Juta Rp / Ha
+          </span>
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAF3EC] border border-[#CBE0D1] text-[#16823B]">
+            {data.length} Lokasi
+          </span>
+        </div>
       </div>
 
       {data.length === 0 ? (
-        <div className="h-80 w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-[#DDE5DF] bg-[#F8FAF9] text-center px-4">
+        <div className="h-[290px] w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-[#DDE5DF] bg-[#F8FAF9] text-center px-4">
           <BarChart3 className="w-8 h-8 text-[#89938D] mb-2" />
           <p className="text-xs font-bold text-[#17231B]">Belum ada data cost per lokasi</p>
           <p className="text-[11px] text-[#5F6B63] mt-1">
@@ -117,68 +129,145 @@ export default function LocationCostTrendChart({
           </p>
         </div>
       ) : (
-        <div className="h-80 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={data}
-              margin={{ top: 10, right: 16, left: 4, bottom: 24 }}
+        <div
+          onScroll={hideTooltip}
+          className="w-full overflow-x-auto sm:overflow-x-visible pb-1 sm:pb-0"
+        >
+          <div className="relative min-w-[440px] sm:min-w-0 w-full">
+            {/* Horizontal Dashed Grid Lines */}
+            <div className="absolute inset-0 top-6 bottom-9 pointer-events-none flex flex-col justify-between">
+              <div className="border-b border-dashed border-[#EAEFEF] w-full" />
+              <div className="border-b border-dashed border-[#EAEFEF] w-full" />
+              <div className="border-b border-dashed border-[#EAEFEF] w-full" />
+              <div className="border-b border-dashed border-[#EAEFEF] w-full" />
+            </div>
+
+            {/* Columns */}
+            <div
+              style={{
+                gridTemplateColumns: `repeat(${data.length}, minmax(52px, 1fr))`,
+              }}
+              className="grid gap-1.5 sm:gap-2.5 relative z-10 w-full"
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#EAEFEF" vertical={false} />
-              <XAxis
-                dataKey="lokasi"
-                stroke="#5F6B63"
-                fontSize={11}
-                tickLine={false}
-                interval={0}
-                angle={data.length > 8 ? -25 : 0}
-                textAnchor={data.length > 8 ? "end" : "middle"}
-              />
-              <YAxis
-                stroke="#5F6B63"
-                fontSize={11}
-                tickLine={false}
-                unit="M"
-                label={{
-                  value: "Cost / Ha (Juta Rp)",
-                  angle: -90,
-                  position: "insideLeft",
-                  offset: 8,
-                  fill: "#5F6B63",
-                  fontSize: 11,
-                }}
-              />
-              <Tooltip content={<CustomTooltip />} />
-              <Bar
-                dataKey="costHaJuta"
-                name="Cost / Ha (Juta Rp)"
-                radius={[6, 6, 0, 0]}
-                maxBarSize={48}
-                cursor="pointer"
-                onClick={(entry) => {
-                  const payload = entry?.payload as LocationTrendPoint | undefined;
-                  if (payload && onSelectLokasi) {
-                    onSelectLokasi(payload);
-                  }
-                }}
-              >
-                {data.map((entry) => {
-                  const isSelected =
-                    selectedLokasi &&
-                    entry.lokasi.toLowerCase() === selectedLokasi.toLowerCase();
-                  return (
-                    <Cell
-                      key={entry.lokasi}
-                      fill={isSelected ? "#16823B" : "#8CD16B"}
-                      stroke={isSelected ? "#0B6B32" : "none"}
-                      strokeWidth={isSelected ? 1.5 : 0}
-                    />
-                  );
-                })}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+              {data.map((item) => {
+                const isSelected = Boolean(
+                  selectedLokasi &&
+                    item.lokasi.toLowerCase() === selectedLokasi.toLowerCase()
+                );
+                const isHovered =
+                  hoveredLokasi?.toLowerCase() === item.lokasi.toLowerCase();
+                const heightPct =
+                  item.costHaJuta > 0
+                    ? Math.max((item.costHaJuta / maxCostHaJuta) * 100, 3)
+                    : 0;
+
+                return (
+                  <div
+                    key={item.lokasi}
+                    onClick={() => onSelectLokasi?.(item)}
+                    onMouseEnter={(e) => showTooltip(item, e)}
+                    onMouseLeave={hideTooltip}
+                    className={`flex flex-col items-center cursor-pointer transition-all rounded-t-lg pt-1 ${
+                      isSelected
+                        ? "bg-[#EAF3EC]/70 ring-2 ring-[#16823B]/35"
+                        : isHovered
+                        ? "bg-[#F8FAF9]"
+                        : ""
+                    }`}
+                  >
+                    {/* Area Batang Tunggal (Tinggi Tetap 240px seperti OPEX) */}
+                    <div className="h-[240px] w-full flex flex-col items-center justify-end px-1">
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#17231B] tracking-tight select-none mb-1">
+                        {formatJutaLabel(item.costHaJuta)}
+                      </span>
+                      <div
+                        style={{ height: `${heightPct}%` }}
+                        className={`w-[72%] max-w-[68px] min-w-[28px] transition-all duration-300 ${
+                          isSelected
+                            ? "bg-[#16823B]"
+                            : isHovered
+                            ? "bg-[#6EC552]"
+                            : "bg-[#8CD16B]"
+                        }`}
+                      />
+                    </div>
+
+                    {/* Garis Dasar Hitam Solid */}
+                    <div className="w-full border-b-2 border-[#17231B]" />
+
+                    {/* Label Lokasi di Bawah Garis */}
+                    <div className="pt-2 pb-1 text-center w-full px-1">
+                      <span
+                        className={`text-[10px] sm:text-xs block select-none truncate ${
+                          isSelected
+                            ? "font-extrabold text-[#16823B]"
+                            : "font-semibold text-[#5F6B63]"
+                        }`}
+                      >
+                        {item.lokasi}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
+
+      {/* Floating Tooltip */}
+      {tooltip &&
+        (() => {
+          const { left, top, arrowOffset } = getTooltipStyle(tooltip.x, tooltip.y);
+          const item = tooltip.item;
+
+          return (
+            <div
+              style={{ left, top }}
+              className="absolute -translate-x-1/2 -translate-y-full z-50 pointer-events-none transition-all duration-150 bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs min-w-[225px]"
+            >
+              <div className="font-bold text-[#17231B] pb-2 mb-2 border-b border-[#DDE5DF] flex items-center justify-between gap-2">
+                <span>
+                  Lokasi:{" "}
+                  <strong className="text-[#16823B] font-extrabold">{item.lokasi}</strong>
+                </span>
+                <span className="text-[10px] bg-[#EAF3EC] text-[#16823B] border border-[#CBE0D1] px-2 py-0.5 rounded-full font-bold">
+                  Umur {item.umur} Bln
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#5F6B63]">Wilayah / Luas:</span>
+                  <span className="font-semibold text-[#17231B]">
+                    {item.wilayah || "-"} • {item.luas.toLocaleString("id-ID")} Ha
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#5F6B63]">Cost / Ha:</span>
+                  <span className="font-mono font-extrabold text-[#16823B]">
+                    {item.costHaJuta.toLocaleString("id-ID")} Juta
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#5F6B63]">Detail Rp / Ha:</span>
+                  <span className="font-mono text-[#17231B] font-semibold">
+                    Rp {item.costHa.toLocaleString("id-ID")}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-[#EAEFEB] text-[10px] text-[#16823B] font-semibold text-center">
+                Klik bar untuk lihat kenaikan bulanan &amp; detail
+              </div>
+
+              <div
+                style={{ left: `calc(50% + ${arrowOffset}px)` }}
+                className="absolute top-full -mt-1 -translate-x-1/2 w-2.5 h-2.5 bg-white border-b border-r border-[#DDE5DF] rotate-45"
+              />
+            </div>
+          );
+        })()}
     </div>
   );
 }
