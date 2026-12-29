@@ -15,9 +15,7 @@ import {
   Layers,
   Activity,
   Banknote,
-  Calendar,
 } from "lucide-react";
-import { formatDateIndo } from "@/lib/formatters";
 
 export type NurserySubMenu = "wip" | "hpp";
 
@@ -33,7 +31,6 @@ export default function DashboardHeader({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   const { portalUrl, adminUrl, nurseryUrl } = getDashboardNavConfig();
   const bibitBaseUrl = process.env.NEXT_PUBLIC_BIBIT_URL || "http://localhost:3013";
@@ -61,26 +58,6 @@ export default function DashboardHeader({
       isHosted: true,
     },
   ];
-
-  // Fetch last update sesuai tab aktif (WIP / HPP)
-  useEffect(() => {
-    let isMounted = true;
-    const endpoint =
-      activeSection === "hpp" ? "/api/hpp/last-update" : "/api/dashboard/last-update";
-    fetch(endpoint, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((json) => {
-        if (isMounted) {
-          setLastUpdated(json?.success && json.lastUpdated ? json.lastUpdated : null);
-        }
-      })
-      .catch(() => {
-        if (isMounted) setLastUpdated(null);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [activeSection]);
 
   // Handle ESC key & lock body scroll when desktop expanded sidebar is open
   useEffect(() => {
@@ -241,16 +218,6 @@ export default function DashboardHeader({
                 <span className="text-[11px] sm:text-xs text-[#5F6B63] hidden sm:block font-medium leading-tight mt-0.5">
                   Cost Control • {activeSection === "hpp" ? "HPP Nursery Bibit" : "WIP Nursery Bibit"}
                 </span>
-                {lastUpdated && (
-                  <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-[#65736B] font-medium leading-tight mt-0.5 truncate">
-                    <Calendar className="w-3 h-3 text-[#16823B] shrink-0" />
-                    <span className="hidden sm:inline">Terakhir update:</span>
-                    <span className="sm:hidden">Update:</span>
-                    <span className="font-semibold text-[#2C3830]">
-                      {formatDateIndo(lastUpdated)}
-                    </span>
-                  </div>
-                )}
               </div>
             </a>
 
