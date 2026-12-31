@@ -9,7 +9,7 @@ import HppMainFilters, {
 } from "@/components/hpp/HppMainFilters";
 import HppTrendAndWilayahCharts, {
   TrendPoint,
-  WilayahPoint,
+  LokasiPoint,
 } from "@/components/hpp/HppTrendAndWilayahCharts";
 import HppLokasiTable, { LokasiHppItem } from "@/components/hpp/HppLokasiTable";
 import HppLocationDetailDrilldown, {
@@ -322,82 +322,60 @@ export default function HppNurseryView() {
     filters.tahunFilter,
   ]);
 
-  const wilayahData = useMemo(() => {
-    const regions = ["W01", "W02", "W03", "W04", "W05", "W06", "W07"];
-    const regionStats: Record<string, { cost: number; qty: number; luas: number }> = {};
-    regions.forEach((r) => {
-      regionStats[r] = { cost: 0, qty: 0, luas: 0 };
-    });
+  const lokasiChartData = useMemo<LokasiPoint[]>(() => {
+    const locMap: Record<
+      string,
+      { idMaster: string; lokasi: string; wilayah: string; cost: number; qty: number; luas: number; luasAktif: number }
+    > = {};
 
-    const locMap: Record<string, { cost: number; qty: number; luas: number; wilayah: string }> = {};
+    filteredLokasiList.forEach((item) => {
+      const idMaster = item.idMaster || item.masterSheet?.idMaster || item.lokasi;
+      const itemLokasi = item.lokasi || item.masterSheet?.lokasi || "-";
+      const itemWilayah = (item.wilayah || item.masterSheet?.wilayah || "-").toUpperCase();
 
-    rawLokasiList.forEach((item) => {
-      if (item.periode !== filters.periodeFilter) return;
-      const itemYear =
-        item.tahun || (item.tanggalRawat ? new Date(item.tanggalRawat).getFullYear() : null);
-      if (itemYear && itemYear !== Number(filters.tahunFilter)) return;
-      if (filters.taksasiFilter === "100_only") {
-        const taksasiVal =
-          Number(item.luasAktif) > 0
-            ? (Number(item.luasPanen) / Number(item.luasAktif)) * 100
-            : 0;
-        if (Math.round(taksasiVal) < 100) return;
-      }
-      if (filters.costGroupFilter !== "all") {
-        if (filters.costGroupFilter === "direct_cost") {
-          if (!item.group || !item.group.toUpperCase().startsWith("ZN")) return;
-        } else if (filters.costGroupFilter === "indirect_cost") {
-          if (!item.group || !item.group.toUpperCase().startsWith("ZW")) return;
-        } else if (item.group !== filters.costGroupFilter) return;
-      }
-      if (filters.statusFilter !== "all") {
-        if (filters.statusFilter === "NS") {
-          if (item.status !== "NSSC" && item.status !== "NSFC") return;
-        } else if (item.status !== filters.statusFilter) return;
-      }
-
-      const itemWilayah = item.wilayah || item.masterSheet?.wilayah || "-";
-      const key = `${item.lokasi}_P${item.periode}`;
-      if (!locMap[key]) {
-        locMap[key] = {
+      if (!locMap[idMaster]) {
+        locMap[idMaster] = {
+          idMaster,
+          lokasi: itemLokasi,
+          wilayah: itemWilayah,
           cost: 0,
           qty: Number(item.qtyPanen || 0),
           luas: Number(item.luasPanen || 0),
-          wilayah: itemWilayah.toUpperCase(),
+          luasAktif: Number(item.luasAktif || 0),
         };
+      } else {
+        if (locMap[idMaster].luas === 0 && Number(item.luasPanen || 0) > 0) {
+          locMap[idMaster].luas = Number(item.luasPanen);
+        }
+        if (locMap[idMaster].luasAktif === 0 && Number(item.luasAktif || 0) > 0) {
+          locMap[idMaster].luasAktif = Number(item.luasAktif);
+        }
+        if (locMap[idMaster].qty === 0 && Number(item.qtyPanen || 0) > 0) {
+          locMap[idMaster].qty = Number(item.qtyPanen);
+        }
       }
-      locMap[key].cost += Number(item.biaya || 0);
+      locMap[idMaster].cost += Number(item.biaya || 0);
     });
 
-    Object.values(locMap).forEach((loc) => {
-      if (!regionStats[loc.wilayah]) {
-        regionStats[loc.wilayah] = { cost: 0, qty: 0, luas: 0 };
-      }
-      regionStats[loc.wilayah].cost += loc.cost;
-      regionStats[loc.wilayah].qty += loc.qty;
-      regionStats[loc.wilayah].luas += loc.luas;
-    });
-
-    const allRegions = Array.from(new Set([...regions, ...Object.keys(regionStats)]));
-    return allRegions.map<WilayahPoint>((reg) => {
-      const s = regionStats[reg] || { cost: 0, qty: 0, luas: 0 };
-      return {
-        wilayah: reg,
-        cost: s.cost,
-        qty: s.qty,
-        luas: s.luas,
-        valRpKg: s.qty > 0 ? s.cost / s.qty : 0,
-        valRpHa: s.luas > 0 ? s.cost / s.luas : 0,
-      };
-    });
-  }, [
-    rawLokasiList,
-    filters.taksasiFilter,
-    filters.costGroupFilter,
-    filters.statusFilter,
-    filters.periodeFilter,
-    filters.tahunFilter,
-  ]);
+    const isRpKg = filters.reportFilter === "rp_kg";
+    return Object.values(locMap)
+      .filter((loc) => (loc.luasAktif > 0 ? loc.luas > 0 : loc.cost > 0))
+      .map<LokasiPoint>((loc) => ({
+        idMaster: loc.idMaster,
+        lokasi: loc.lokasi,
+        wilayah: loc.wilayah,
+        cost: loc.cost,
+        qty: loc.qty,
+        luas: loc.luas,
+        valRpKg: loc.qty > 0 ? loc.cost / loc.qty : 0,
+        valRpHa: loc.luas > 0 ? loc.cost / loc.luas : 0,
+      }))
+      .sort((a, b) => {
+        const valA = isRpKg ? a.valRpKg : a.valRpHa;
+        const valB = isRpKg ? b.valRpKg : b.valRpHa;
+        return valB !== valA ? valB - valA : a.lokasi.localeCompare(b.lokasi);
+      });
+  }, [filteredLokasiList, filters.reportFilter]);
 
   const selectedLokasiItems = useMemo(() => {
     if (!selectedLokasiCode) return [];
@@ -447,15 +425,16 @@ export default function HppNurseryView() {
         />
       </section>
 
-      {/* Trend & Per Wilayah Charts */}
+      {/* Trend & Per Lokasi Charts */}
       <section className="relative z-0 isolate">
         <HppTrendAndWilayahCharts
           trendData={trendData}
           ytdPoint={ytdPoint}
-          wilayahData={wilayahData}
+          lokasiData={lokasiChartData}
+          selectedLokasiCode={selectedLokasiCode}
           filters={filters}
           onSelectMonth={(m) => handleFilterChange({ periodeFilter: m })}
-          onSelectWilayah={(w) => handleFilterChange({ wilayahFilter: w })}
+          onSelectLokasi={handleSelectLokasi}
           loading={loading}
         />
       </section>

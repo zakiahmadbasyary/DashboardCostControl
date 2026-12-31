@@ -14,7 +14,9 @@ export interface TrendPoint {
   valRpHa: number;
 }
 
-export interface WilayahPoint {
+export interface LokasiPoint {
+  idMaster: string;
+  lokasi: string;
   wilayah: string;
   cost: number;
   qty: number;
@@ -26,38 +28,22 @@ export interface WilayahPoint {
 interface HppTrendAndWilayahChartsProps {
   trendData: TrendPoint[];
   ytdPoint: TrendPoint | null;
-  wilayahData: WilayahPoint[];
+  lokasiData: LokasiPoint[];
+  selectedLokasiCode?: string | null;
   filters: HppFilterState;
   onSelectMonth?: (month: number) => void;
-  onSelectWilayah?: (wilayah: string) => void;
+  onSelectLokasi?: (lokasiCode: string) => void;
   loading?: boolean;
 }
-
-// Curated Green Gradient Palette for Wilayah Bars (Hijau Muda -> Hijau Tua)
-const WILAYAH_COLORS: Record<string, string> = {
-  W01: "#B5E397",  // Hijau Muda (Light Green)
-  AW01: "#B5E397",
-  W02: "#8CD16B",  // Hijau Cerah
-  AW02: "#8CD16B",
-  W03: "#60B647",  // Hijau Sedang-Muda
-  AW03: "#60B647",
-  W04: "#3B9C3D",  // Hijau Sedang
-  AW04: "#3B9C3D",
-  W05: "#16823B",  // Hijau Utama
-  AW05: "#16823B",
-  W06: "#0E632A",  // Hijau Tua
-  AW06: "#0E632A",
-  W07: "#06451B",  // Hijau Sangat Tua (Dark Green)
-  AW07: "#06451B",
-};
 
 export default function HppTrendAndWilayahCharts({
   trendData,
   ytdPoint,
-  wilayahData,
+  lokasiData,
+  selectedLokasiCode,
   filters,
   onSelectMonth,
-  onSelectWilayah,
+  onSelectLokasi,
   loading,
 }: HppTrendAndWilayahChartsProps) {
   const isRpKg = filters.reportFilter === "rp_kg";
@@ -93,8 +79,8 @@ export default function HppTrendAndWilayahCharts({
   ];
   const maxTrendVal = Math.max(...allTrendVals, 10);
 
-  const allWilayahVals = wilayahData.map((w) => (isRpKg ? w.valRpKg : w.valRpHa));
-  const maxWilayahVal = Math.max(...allWilayahVals, 10);
+  const allLokasiVals = lokasiData.map((l) => (isRpKg ? l.valRpKg : l.valRpHa));
+  const maxLokasiVal = Math.max(...allLokasiVals, 10);
 
   if (loading) {
     return (
@@ -107,9 +93,8 @@ export default function HppTrendAndWilayahCharts({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
       {/* ----------------------------------------------------------------- */}
-      {/* CHART 1 (LEFT): Trend HPP Pine PG1 (Vertical Bar Chart)           */}
+      {/* CHART 1 (LEFT): Trend HPP Storing (Vertical Bar Chart)            */}
       {/* ----------------------------------------------------------------- */}
       <div className="bg-white p-5 rounded-2xl border border-[#DDE5DF] shadow-sm shadow-[#16823B]/5 flex flex-col justify-between">
         <div>
@@ -121,7 +106,7 @@ export default function HppTrendAndWilayahCharts({
               </div>
               <div>
                 <h3 className="font-bold text-base text-[#17231B]">
-                  Trend HPP Pine PG1
+                  Trend HPP Storing
                 </h3>
                 <p className="text-xs text-[#5F6B63]">
                   Rincian per bulan (Jan - Des) &amp; Akumulasi YTD ({unitLabel})
@@ -136,7 +121,6 @@ export default function HppTrendAndWilayahCharts({
           {/* Vertical Bar Chart Container */}
           <div className="pt-2 w-full">
             <div className="w-full">
-
               {/* Bars Area */}
               <div className="flex items-end justify-between gap-0.5 sm:gap-1.5 h-48 pb-1 w-full">
                 {trendData.map((item) => {
@@ -154,7 +138,9 @@ export default function HppTrendAndWilayahCharts({
                       {/* Number value label on top of bar */}
                       <span
                         className={`text-[8px] min-[380px]:text-[9px] sm:text-[11px] font-mono mb-1 transition-all truncate tracking-tighter w-full text-center ${
-                          isSelected ? "text-[#16823B] font-bold scale-105" : "text-[#17231B] font-semibold opacity-90 group-hover:opacity-100"
+                          isSelected
+                            ? "text-[#16823B] font-bold scale-105"
+                            : "text-[#17231B] font-semibold opacity-90 group-hover:opacity-100"
                         }`}
                       >
                         {formatValNumber(val)}
@@ -215,8 +201,10 @@ export default function HppTrendAndWilayahCharts({
                     <span
                       key={item.month}
                       onClick={() => onSelectMonth?.(item.month)}
-                      className={`flex-1 text-center text-[9px] sm:text-xs transition-colors truncate ${
-                        isSelected ? "text-[#16823B] underline font-bold" : "text-[#5F6B63] font-semibold hover:text-[#17231B]"
+                      className={`flex-1 text-center text-[9px] sm:text-xs transition-colors truncate cursor-pointer ${
+                        isSelected
+                          ? "text-[#16823B] underline font-bold"
+                          : "text-[#5F6B63] font-semibold hover:text-[#17231B]"
                       }`}
                     >
                       {item.label}
@@ -229,7 +217,6 @@ export default function HppTrendAndWilayahCharts({
                   </span>
                 )}
               </div>
-
             </div>
           </div>
         </div>
@@ -237,113 +224,124 @@ export default function HppTrendAndWilayahCharts({
         {/* Footer Info */}
         <div className="mt-4 pt-3 border-t border-[#DDE5DF]/60 text-xs text-[#5F6B63] flex justify-between items-center">
           <span>Klik batang bulan untuk menyaring periode</span>
-          <span className="font-semibold text-[#16823B]">PG1 Pine Trend</span>
+          <span className="font-semibold text-[#16823B]">Storing Trend</span>
         </div>
       </div>
 
       {/* ----------------------------------------------------------------- */}
-      {/* CHART 2 (RIGHT): HPP Per Wilayah (Vertical Bar Chart)            */}
+      {/* CHART 2 (RIGHT): HPP Per Lokasi (Vertical Bar Chart)              */}
       {/* ----------------------------------------------------------------- */}
       <div className="bg-white p-5 rounded-2xl border border-[#DDE5DF] shadow-sm shadow-[#16823B]/5 flex flex-col justify-between">
         <div>
           {/* Card Header Title */}
-          <div className="flex items-center justify-between mb-4 border-b border-[#DDE5DF] pb-3">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2 mb-4 border-b border-[#DDE5DF] pb-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="p-2.5 rounded-xl bg-[#16823B]/10 text-[#16823B] shrink-0">
                 <MapPin className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="font-bold text-base text-[#17231B]">
-                  HPP Per Wilayah
+              <div className="min-w-0">
+                <h3 className="font-bold text-base text-[#17231B] truncate">
+                  HPP Per Lokasi
                 </h3>
-                <p className="text-xs text-[#5F6B63]">
-                  Perbandingan HPP Wilayah W01 s/d W07 ({unitLabel})
+                <p className="text-xs text-[#5F6B63] truncate">
+                  Perbandingan HPP setiap lokasi pada periode terpilih ({unitLabel})
                 </p>
               </div>
             </div>
-            <span className="text-xs font-bold text-[#16823B] bg-[#16823B]/10 px-2.5 py-1 rounded-lg border border-[#16823B]/20">
-              W01 - W07
+            <span className="text-xs font-bold text-[#16823B] bg-[#16823B]/10 px-2.5 py-1 rounded-lg border border-[#16823B]/20 shrink-0 whitespace-nowrap">
+              {lokasiData.length} Lokasi
             </span>
           </div>
 
-          {/* Vertical Bar Chart Container */}
-          <div className="pt-2 w-full">
-            <div className="w-full">
+          {lokasiData.length === 0 ? (
+            <div className="h-56 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#DDE5DF] bg-[#F8FAF9] text-center px-4">
+              <MapPin className="w-7 h-7 text-[#89938D] mb-2" />
+              <p className="text-xs font-bold text-[#17231B]">
+                Belum ada data HPP lokasi pada periode terpilih
+              </p>
+              <p className="text-[11px] text-[#5F6B63] mt-1">
+                Ubah filter bulan, tahun, atau wilayah untuk menampilkan perbandingan lokasi.
+              </p>
+            </div>
+          ) : (
+            <div className="pt-2 w-full">
+              <div className="w-full">
+                {/* Bars Area */}
+                <div className="flex items-end justify-between gap-2 sm:gap-3 h-48 pb-1 w-full">
+                  {lokasiData.map((item) => {
+                    const val = isRpKg ? item.valRpKg : item.valRpHa;
+                    const heightPercent = maxLokasiVal > 0 ? (val / maxLokasiVal) * 100 : 0;
+                    const isSelected = selectedLokasiCode === item.idMaster;
 
-              {/* Bars Area */}
-              <div className="flex items-end justify-between gap-1.5 sm:gap-2.5 h-48 pb-1 w-full">
-                {wilayahData.map((item) => {
-                  const val = isRpKg ? item.valRpKg : item.valRpHa;
-                  const heightPercent = maxWilayahVal > 0 ? (val / maxWilayahVal) * 100 : 0;
-                  const isSelected = filters.wilayahFilter === item.wilayah;
-                  const defaultColor = WILAYAH_COLORS[item.wilayah] || WILAYAH_COLORS[`A${item.wilayah}`] || "#16823B";
-                  const barColor = isSelected ? "#FCE27A" : defaultColor;
+                    return (
+                      <div
+                        key={item.idMaster}
+                        onClick={() => onSelectLokasi?.(item.idMaster)}
+                        className="flex-1 flex flex-col items-center group cursor-pointer min-w-0"
+                        title={`Lokasi ${item.lokasi} (${item.wilayah}): ${formatCurrency(val)} (${unitLabel})`}
+                      >
+                        {/* Number value label on top of bar */}
+                        <span
+                          className={`text-[9px] sm:text-[11px] font-mono mb-1 transition-all truncate tracking-tighter w-full text-center ${
+                            isSelected
+                              ? "text-[#16823B] font-bold scale-105"
+                              : "text-[#17231B] font-semibold opacity-90 group-hover:opacity-100"
+                          }`}
+                        >
+                          {formatValNumber(val)}
+                        </span>
 
-                  return (
-                    <div
-                      key={item.wilayah}
-                      onClick={() => onSelectWilayah?.(isSelected ? "all" : item.wilayah)}
-                      className="flex-1 flex flex-col items-center group cursor-pointer min-w-0"
-                      title={`Wilayah ${item.wilayah}: ${formatCurrency(val)} (${unitLabel})`}
-                    >
-                      {/* Number value label on top of bar */}
+                        {/* Bar Track Container */}
+                        <div className="w-full max-w-[76px] bg-[#F2F6F3] rounded-t-md h-36 flex items-end overflow-hidden p-0.5">
+                          <div
+                            className={`w-full rounded-t transition-all duration-300 ${
+                              isSelected
+                                ? "bg-[#FCE27A] ring-2 ring-[#E5C959] shadow-md"
+                                : "bg-[#16823B]/85 group-hover:bg-[#16823B]"
+                            }`}
+                            style={{
+                              height: `${Math.max(heightPercent, val > 0 ? 5 : 0)}%`,
+                            }}
+                          ></div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Solid Base Baseline */}
+                <div className="w-full h-[2px] bg-[#17231B]/20 rounded-full"></div>
+
+                {/* Lokasi Labels Axis */}
+                <div className="flex justify-between gap-2 sm:gap-3 mt-2 w-full">
+                  {lokasiData.map((item) => {
+                    const isSelected = selectedLokasiCode === item.idMaster;
+                    return (
                       <span
-                        className={`text-[9px] sm:text-[11px] font-mono mb-1 transition-all truncate tracking-tighter w-full text-center ${
-                          isSelected ? "text-[#16823B] font-bold scale-105" : "text-[#17231B] font-semibold opacity-90 group-hover:opacity-100"
+                        key={item.idMaster}
+                        onClick={() => onSelectLokasi?.(item.idMaster)}
+                        className={`flex-1 text-center text-[10px] sm:text-xs transition-colors truncate cursor-pointer ${
+                          isSelected
+                            ? "text-[#16823B] underline font-bold"
+                            : "text-[#5F6B63] font-semibold hover:text-[#17231B]"
                         }`}
                       >
-                        {formatValNumber(val)}
+                        {item.lokasi}
                       </span>
-
-                      {/* Bar Track Container */}
-                      <div className="w-full bg-[#F2F6F3] rounded-t-md h-36 flex items-end overflow-hidden p-0.5">
-                        <div
-                          className={`w-full rounded-t transition-all duration-300 hover:brightness-95 ${
-                            isSelected ? "ring-2 ring-[#E5C959] shadow-md scale-[1.02]" : ""
-                          }`}
-                          style={{
-                            height: `${Math.max(heightPercent, val > 0 ? 5 : 0)}%`,
-                            backgroundColor: barColor,
-                          }}
-                        ></div>
-                      </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-
-              {/* Solid Base Baseline */}
-              <div className="w-full h-[2px] bg-[#17231B]/20 rounded-full"></div>
-
-              {/* Wilayah Labels Axis */}
-              <div className="flex justify-between gap-1.5 sm:gap-2.5 mt-2 w-full">
-                {wilayahData.map((item) => {
-                  const isSelected = filters.wilayahFilter === item.wilayah;
-                  return (
-                    <span
-                      key={item.wilayah}
-                      onClick={() => onSelectWilayah?.(isSelected ? "all" : item.wilayah)}
-                      className={`flex-1 text-center text-[10px] sm:text-xs transition-colors truncate ${
-                        isSelected ? "text-[#16823B] underline font-bold" : "text-[#5F6B63] font-semibold hover:text-[#17231B]"
-                      }`}
-                    >
-                      {item.wilayah}
-                    </span>
-                  );
-                })}
-              </div>
-
             </div>
-          </div>
+          )}
         </div>
 
         {/* Footer Info */}
         <div className="mt-4 pt-3 border-t border-[#DDE5DF]/60 text-xs text-[#5F6B63] flex justify-between items-center">
-          <span>Klik batang wilayah untuk menyaring daftar lokasi</span>
-          <span className="font-semibold text-[#16823B]">GGF Region Summary</span>
+          <span>Klik batang lokasi untuk melihat detail biaya</span>
+          <span className="font-semibold text-[#16823B]">Storing Location Summary</span>
         </div>
       </div>
-
     </div>
   );
 }
