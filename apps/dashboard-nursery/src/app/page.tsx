@@ -7,7 +7,7 @@ import DashboardHeader, { NurserySubMenu } from "@/components/dashboard/Dashboar
 const WipNurseryView = dynamic(() => import("@/components/wip/WipNurseryView"), {
   loading: () => (
     <div className="py-20 text-center text-xs font-semibold text-[#5F6B63]">
-      Memuat Dashboard WIP Nursery...
+      Memuat Dashboard WIP Storing...
     </div>
   ),
 });
@@ -15,7 +15,7 @@ const WipNurseryView = dynamic(() => import("@/components/wip/WipNurseryView"), 
 const HppNurseryView = dynamic(() => import("@/components/hpp/HppNurseryView"), {
   loading: () => (
     <div className="py-20 text-center text-xs font-semibold text-[#5F6B63]">
-      Memuat Dashboard HPP Nursery...
+      Memuat Dashboard HPP Storing...
     </div>
   ),
 });
@@ -25,7 +25,7 @@ export default function DashboardNurseryPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F9F7] text-[#17231B] flex flex-col font-sans selection:bg-[#16823B] selection:text-white">
-      {/* Header + Left Mini-Sidebar (w-16) + Sticky Pill Bar (WIP Nursery | HPP Nursery) */}
+      {/* Header + Left Mini-Sidebar (w-16) + Sticky Pill Bar (WIP Storing | HPP Storing) */}
       <DashboardHeader activeSection={activeTab} onSelectSection={setActiveTab} />
 
       {/* Main Content Container */}
@@ -38,7 +38,7 @@ export default function DashboardNurseryPage() {
         <div className="w-full md:w-[calc(100%-4rem)] md:ml-16 px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© 2026 Great Giant Foods (GGF).</span>
           <span className="font-semibold text-[#16823B]">
-            Dashboard Bibit Nursery (WIP &amp; HPP) • PostgreSQL &amp; Prisma Engine
+            Dashboard Bibit Storing (WIP &amp; HPP) • PostgreSQL &amp; Prisma Engine
           </span>
         </div>
       </footer>

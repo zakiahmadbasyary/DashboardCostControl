@@ -97,7 +97,7 @@ export async function middleware(request: NextRequest) {
                 {
                   success: false,
                   error:
-                    "403 Forbidden: Anda tidak memiliki hak akses untuk mengelola Dashboard Nursery.",
+                    "403 Forbidden: Anda tidak memiliki hak akses untuk mengelola Dashboard Storing.",
                 },
                 { status: 403 }
               );
@@ -189,7 +189,7 @@ export async function middleware(request: NextRequest) {
           {
             success: false,
             error:
-              "403 Forbidden: Anda tidak memiliki hak akses untuk mengelola Dashboard Nursery.",
+              "403 Forbidden: Anda tidak memiliki hak akses untuk mengelola Dashboard Storing.",
           },
           { status: 403 }
         );

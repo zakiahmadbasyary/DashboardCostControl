@@ -96,7 +96,7 @@ async function main() {
     },
     {
       code: "bibit_nursery",
-      name: "Dashboard Nursery (WIP & HPP Nursery Bibit)",
+      name: "Dashboard Storing (WIP & HPP Storing Bibit)",
       adminUrl: `${nurseryUrl}/admin`,
       publicUrl: nurseryUrl,
       status: "ACTIVE",

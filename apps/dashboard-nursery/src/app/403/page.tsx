@@ -21,7 +21,7 @@ export default function ForbiddenPage() {
           <p className="text-[#5F6B63] text-xs leading-relaxed">
             Akun administrator Anda terverifikasi di <strong>Admin Pusat</strong>, tetapi Anda{" "}
             <strong>tidak memiliki hak akses</strong> untuk mengelola halaman administrasi{" "}
-            <strong>Dashboard Nursery (WIP &amp; HPP Nursery Bibit)</strong>.
+            <strong>Dashboard Storing (WIP &amp; HPP Storing Bibit)</strong>.
           </p>
         </div>
 

@@ -52,7 +52,7 @@ export default function AdminSidebar() {
             </div>
             <div>
               <h2 className="font-extrabold text-base text-[#17231B]">GGF Admin</h2>
-              <p className="text-xs font-medium text-[#5F6B63]">Nursery Panel</p>
+              <p className="text-xs font-medium text-[#5F6B63]">Storing Panel</p>
             </div>
           </div>
           <button

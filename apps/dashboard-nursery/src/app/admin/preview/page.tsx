@@ -351,10 +351,10 @@ export default function AdminPreviewPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-[#17231B] tracking-tight">
-            Preview Data Database — Bibit Nursery
+            Preview Data Database — Bibit Storing
           </h1>
           <p className="text-xs sm:text-sm text-[#5F6B63] mt-1">
-            Inspeksi seluruh data mentah tabel WIP Nursery (7 tabel) dan HPP Nursery (4 tabel).
+            Inspeksi seluruh data mentah tabel WIP Storing (7 tabel) dan HPP Storing (4 tabel).
           </p>
         </div>
 
@@ -368,7 +368,7 @@ export default function AdminPreviewPage() {
                 : "text-[#5F6B63] hover:text-[#17231B] hover:bg-[#EAF3EC]"
             }`}
           >
-            WIP Nursery (7 Tabel)
+            WIP Storing (7 Tabel)
           </button>
           <button
             type="button"
@@ -379,7 +379,7 @@ export default function AdminPreviewPage() {
                 : "text-[#5F6B63] hover:text-[#17231B] hover:bg-[#EAF3EC]"
             }`}
           >
-            HPP Nursery (4 Tabel)
+            HPP Storing (4 Tabel)
           </button>
         </div>
       </div>

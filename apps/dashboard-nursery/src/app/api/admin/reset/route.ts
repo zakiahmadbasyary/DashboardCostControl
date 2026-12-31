@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
         label = "Data Aktivitas HPP";
         deletedCount = (await prisma.hppAktivitas.deleteMany()).count;
       } else if (category === "all") {
-        label = "Seluruh Data HPP Nursery";
+        label = "Seluruh Data HPP Storing";
         const res = await prisma.$transaction([
           prisma.hppAktivitas.deleteMany(),
           prisma.hppLokasi.deleteMany(),
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
         label = "Akumulasi Bahan WIP";
         deletedCount = (await prisma.wipAkumBahan.deleteMany()).count;
       } else if (category === "all") {
-        label = "Seluruh Data WIP Nursery";
+        label = "Seluruh Data WIP Storing";
         const res = await prisma.$transaction([
           prisma.wipAkumBahan.deleteMany(),
           prisma.wipAktivitas.deleteMany(),

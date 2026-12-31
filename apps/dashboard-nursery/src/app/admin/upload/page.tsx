@@ -31,14 +31,14 @@ const WIP_CARDS: UploadCardMeta[] = [
     key: "mastersheet",
     step: 1,
     title: "MasterSheet",
-    desc: "Upload data master lokasi, wilayah, luas, kode bibit, jenis, dan kelas bibit Nursery.",
+    desc: "Upload data master lokasi, wilayah, luas, kode bibit, jenis, dan kelas bibit Storing.",
     sampleFile: "mastersheet.xlsx",
   },
   {
     key: "sbt",
     step: 2,
     title: "Data SBT",
-    desc: "Upload acuan Standar Biaya Tanaman (SBT) per kelompok aktivitas Nursery.",
+    desc: "Upload acuan Standar Biaya Tanaman (SBT) per kelompok aktivitas Storing.",
     sampleFile: "DataSBT.xlsx",
   },
   {
@@ -52,7 +52,7 @@ const WIP_CARDS: UploadCardMeta[] = [
     key: "aktivitas",
     step: 4,
     title: "Data Aktivitas",
-    desc: "Upload rincian pekerjaan aktivitas lapangan dan biaya operasional Nursery.",
+    desc: "Upload rincian pekerjaan aktivitas lapangan dan biaya operasional Storing.",
     sampleFile: "DataAktivitas.xlsx",
   },
   {
@@ -73,7 +73,7 @@ const WIP_CARDS: UploadCardMeta[] = [
     key: "akum_bahan",
     step: 7,
     title: "Akumulasi Bahan",
-    desc: "Upload akumulasi pemakaian material dan bahan per blok lokasi Nursery.",
+    desc: "Upload akumulasi pemakaian material dan bahan per blok lokasi Storing.",
     sampleFile: "akumBahan.xlsx",
   },
 ];
@@ -83,14 +83,14 @@ const HPP_CARDS: UploadCardMeta[] = [
     key: "mastersheet",
     step: 1,
     title: "MasterSheet",
-    desc: "Upload data master lokasi, wilayah, jenis bibit, kelas bibit, dan siklus HPP Nursery.",
+    desc: "Upload data master lokasi, wilayah, jenis bibit, kelas bibit, dan siklus HPP Storing.",
     sampleFile: "mastersheet_template.xlsx",
   },
   {
     key: "budget",
     step: 2,
     title: "Data Budget",
-    desc: "Upload acuan budget per periode, group cost, dan status lokasi HPP Nursery.",
+    desc: "Upload acuan budget per periode, group cost, dan status lokasi HPP Storing.",
     sampleFile: "data_budget_template.xlsx",
   },
   {
@@ -182,7 +182,7 @@ export default function AdminUploadPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-extrabold text-[#17231B]">
-            Upload Data Sumber Excel — Bibit Nursery
+            Upload Data Sumber Excel — Bibit Storing
           </h1>
           <p className="text-xs text-[#5F6B63] mt-1">
             {scope === "wip"
@@ -202,7 +202,7 @@ export default function AdminUploadPage() {
                   : "text-[#5F6B63] hover:text-[#17231B] hover:bg-[#EAF3EC]"
               }`}
             >
-              WIP Nursery (7 Berkas)
+              WIP Storing (7 Berkas)
             </button>
             <button
               type="button"
@@ -213,7 +213,7 @@ export default function AdminUploadPage() {
                   : "text-[#5F6B63] hover:text-[#17231B] hover:bg-[#EAF3EC]"
               }`}
             >
-              HPP Nursery (4 Berkas)
+              HPP Storing (4 Berkas)
             </button>
           </div>
 
@@ -222,7 +222,7 @@ export default function AdminUploadPage() {
             onClick={() =>
               setResetTarget({
                 key: "all",
-                label: scope === "wip" ? "Seluruh Data WIP Nursery" : "Seluruh Data HPP Nursery",
+                label: scope === "wip" ? "Seluruh Data WIP Storing" : "Seluruh Data HPP Storing",
               })
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors cursor-pointer"
@@ -253,7 +253,7 @@ export default function AdminUploadPage() {
                 1. <strong>MasterSheet</strong> (Master Lokasi) &rarr; 2. <strong>Data Budget</strong> (Acuan Budget) &rarr; 3. <strong>Data Lokasi HPP</strong> &rarr; 4. <strong>Data Aktivitas HPP</strong>.
               </p>
               <p className="text-[11px] text-[#5F6B63]">
-                * Sistem upload HPP menyinkronkan data per periode/siklus secara bersih tanpa memengaruhi tabel WIP Nursery.
+                * Sistem upload HPP menyinkronkan data per periode/siklus secara bersih tanpa memengaruhi tabel WIP Storing.
               </p>
             </>
           )}

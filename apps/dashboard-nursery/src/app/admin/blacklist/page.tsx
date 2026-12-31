@@ -205,10 +205,10 @@ export default function AdminBlacklistPage() {
       <div>
         <h1 className="text-xl sm:text-2xl font-extrabold text-[#17231B] flex items-center gap-2">
           <Ban className="w-6 h-6 text-[#16823B]" />
-          <span>Blacklist Aktivitas — WIP Nursery</span>
+          <span>Blacklist Aktivitas — WIP Storing</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#5F6B63] mt-1">
-          Kelola daftar kode aktivitas yang dikecualikan dari perhitungan biaya WIP Nursery (`wip_excluded_activity`).
+          Kelola daftar kode aktivitas yang dikecualikan dari perhitungan biaya WIP Storing (`wip_excluded_activity`).
         </p>
       </div>
 

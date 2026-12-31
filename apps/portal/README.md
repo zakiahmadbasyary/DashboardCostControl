@@ -11,7 +11,7 @@ Halaman gerbang utama (**Landing Page**) untuk seluruh platform **Cost Control D
    - **Nanas** (*Perkebunan Nanas PG 1* — 6 modul, 5 aktif)
    - **Pepaya** (*Perkebunan Pepaya PG 1* — 3 modul, tahap pembuatan)
    - **OtherCrop** (*Aneka Tanaman & Hortikultura* — 3 modul, tahap pembuatan)
-   - **Bibit** (*Divisi Nursery & Storing Bibit* — 4 modul, tahap pembuatan)
+   - **Bibit** (*Divisi Sucker & Storing Bibit* — 2 modul, 1 aktif)
    - **Overhead** (*Biaya Umum & Fasilitas* — 3 modul, 2 aktif)
 2. **Tahap 2 — Daftar Modul per Kategori (Total 19 Modul)**:
    - Menampilkan kartu modul lengkap beserta status (`Aktif` dengan tombol menuju URL dashboard, atau `Tahap Pembuatan` dengan tombol nonaktif), tombol kembali ke daftar kategori, dan *quick switcher* antar kategori.

@@ -374,7 +374,7 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         message: isAuthOrDbMissing
-          ? "Koneksi database Nursery gagal. Periksa DATABASE_URL di .env dan pastikan database costcontrol_nursery sudah dibuat serta di-push (db:push)."
+          ? "Koneksi database Storing gagal. Periksa DATABASE_URL di .env dan pastikan database costcontrol_nursery sudah dibuat serta di-push (db:push)."
           : "Gagal memuat data preview.",
       },
       { status: 500 }

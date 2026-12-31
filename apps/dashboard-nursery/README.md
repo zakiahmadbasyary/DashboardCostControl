@@ -1,14 +1,14 @@
-# Dashboard Bibit Nursery (`apps/dashboard-nursery`)
+# Dashboard Bibit Storing (`apps/dashboard-nursery`)
 
-Aplikasi modul **Bibit Nursery** untuk menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit pada kategori **Bibit**, berjalan pada **Port `3011`**.
+Aplikasi modul **Bibit Storing** untuk menghitung biaya WIP dan HPP penanaman bibit storing untuk perbanyakan kembali menjadi stok bibit pada kategori **Bibit**, berjalan pada **Port `3011`**.
 
 ---
 
 ## Tentang Sistem
 
-Saat ini `apps/dashboard-nursery` berada pada **Tahap Pembuatan (*Under Construction*)** dengan kerangka jalur publik, panel admin, serta keamanan Single Sign-On (SSO) terpusat yang sudah aktif:
-- **Halaman Publik (`/`)**: Merender komponen `UnderConstructionView` dari `@dashboard/shared-ui`.
-- **Panel Admin (`/admin`)**: Merender halaman placeholder Tahap Pembuatan lengkap dengan `AdminSidebar` yang terproteksi middleware SSO.
+Saat ini `apps/dashboard-nursery` aktif dengan halaman publik (WIP Storing & HPP Storing), panel admin (Upload, Preview, Blacklist), serta keamanan Single Sign-On (SSO) terpusat:
+- **Halaman Publik (`/`)**: Menampilkan dashboard interaktif **WIP Storing** dan **HPP Storing** dengan tab navigasi atas.
+- **Panel Admin (`/admin`)**: Menyediakan menu Upload Excel (7 berkas WIP & 4 berkas HPP), Preview Data, dan Blacklist Aktivitas lengkap dengan `AdminSidebar` yang terproteksi middleware SSO.
 
 ---
 

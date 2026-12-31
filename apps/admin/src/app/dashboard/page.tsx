@@ -174,9 +174,9 @@ export default function AdminDashboardPage() {
       {
         id: "bibit",
         name: "Bibit",
-        subtitle: "Divisi Sucker & Nursery Bibit",
+        subtitle: "Divisi Sucker & Storing Bibit",
         description:
-          "Perhitungan biaya WIP dan HPP pembibitan Sucker (ditanam hingga panen buah) serta Nursery (perbanyakan stok bibit).",
+          "Perhitungan biaya WIP dan HPP pembibitan Sucker (ditanam hingga panen buah) serta Storing (perbanyakan stok bibit).",
         icon: Layers,
       },
       {
@@ -323,9 +323,9 @@ export default function AdminDashboardPage() {
         code: "bibit_nursery",
         category: "bibit",
         categoryName: "Bibit",
-        name: "Nursery",
-        subtitle: "WIP & HPP Nursery Bibit",
-        desc: "Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit.",
+        name: "Storing",
+        subtitle: "WIP & HPP Storing Bibit",
+        desc: "Menghitung biaya WIP dan HPP penanaman bibit storing untuk perbanyakan kembali menjadi stok bibit.",
         url: nurseryUrl,
         adminUrl: `${nurseryUrl}/admin`,
         icon: Leaf,

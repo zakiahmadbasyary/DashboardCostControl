@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dashboard Nursery | WIP & HPP Nursery Bibit",
+  title: "Dashboard Storing | WIP & HPP Storing Bibit",
   description:
-    "Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit.",
+    "Menghitung biaya WIP dan HPP penanaman bibit storing untuk perbanyakan kembali menjadi stok bibit.",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",

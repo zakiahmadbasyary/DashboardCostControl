@@ -142,9 +142,9 @@ export const getDashboardNavConfig = (): DashboardNavConfig => {
       },
       {
         key: "bibit_nursery",
-        label: "Bibit Nursery",
+        label: "Bibit Storing",
         url: nurseryUrl,
-        description: "WIP & HPP Pembibitan Area Nursery (Tahap Pembuatan)",
+        description: "WIP & HPP Pembibitan Area Storing",
         isHosted: true,
       },
     ],

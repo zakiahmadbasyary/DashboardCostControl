@@ -57,7 +57,7 @@ export default function HppNurseryView() {
       }
     } catch (err: unknown) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Gagal menghubungkan ke database HPP Nursery"
+        err instanceof Error ? err.message : "Gagal menghubungkan ke database HPP Storing"
       );
     } finally {
       setLoading(false);

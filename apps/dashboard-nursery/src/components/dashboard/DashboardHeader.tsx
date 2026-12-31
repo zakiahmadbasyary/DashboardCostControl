@@ -49,11 +49,11 @@ export default function DashboardHeader({
     },
     {
       key: "bibit_nursery",
-      label: "Nursery",
-      subtitle: "WIP & HPP Nursery Bibit",
+      label: "Storing",
+      subtitle: "WIP & HPP Storing Bibit",
       url: nurseryUrl,
       description:
-        "Menghitung biaya WIP dan HPP penanaman bibit nursery untuk perbanyakan kembali menjadi stok bibit.",
+        "Menghitung biaya WIP dan HPP penanaman bibit storing untuk perbanyakan kembali menjadi stok bibit.",
       icon: Leaf,
       isHosted: true,
     },
@@ -209,14 +209,14 @@ export default function DashboardHeader({
               <div className="flex flex-col justify-center min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-sm sm:text-lg text-[#17231B] group-hover:text-[#16823B] tracking-tight leading-tight transition-colors truncate">
-                    Dashboard Nursery
+                    Dashboard Storing
                   </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EAF3EC] text-[#16823B] border border-[#CBE0D1] hidden sm:inline-block">
                     Bibit
                   </span>
                 </div>
                 <span className="text-[11px] sm:text-xs text-[#5F6B63] hidden sm:block font-medium leading-tight mt-0.5">
-                  Cost Control • {activeSection === "hpp" ? "HPP Nursery Bibit" : "WIP Nursery Bibit"}
+                  Cost Control • {activeSection === "hpp" ? "HPP Storing Bibit" : "WIP Storing Bibit"}
                 </span>
               </div>
             </a>
@@ -353,25 +353,25 @@ export default function DashboardHeader({
       </header>
 
       {/* ========================================================= */}
-      {/* 2B. STICKY PILL BAR NAVIGATION (WIP Nursery | HPP Nursery) */}
+      {/* 2B. STICKY PILL BAR NAVIGATION (WIP Storing | HPP Storing) */}
       {/* ========================================================= */}
       {onSelectSection && (
         <PublicNavTabs
-          ariaLabel="Navigasi Dashboard Nursery"
+          ariaLabel="Navigasi Dashboard Storing"
           activeKey={activeSection}
           onSelectTab={(key) => onSelectSection(key as NurserySubMenu)}
           tabs={[
             {
               key: "wip",
-              label: "WIP Nursery",
+              label: "WIP Storing",
               icon: Activity,
-              title: "Monitoring Work In Process (WIP) Pembibitan Nursery",
+              title: "Monitoring Work In Process (WIP) Pembibitan Storing",
             },
             {
               key: "hpp",
-              label: "HPP Nursery",
+              label: "HPP Storing",
               icon: Banknote,
-              title: "Analisis Harga Pokok Produksi (HPP) Pembibitan Nursery",
+              title: "Analisis Harga Pokok Produksi (HPP) Pembibitan Storing",
             },
           ]}
         />
@@ -414,7 +414,7 @@ export default function DashboardHeader({
                 </span>
               </div>
               <p className="text-xs text-[#5F6B63] font-medium mt-0.5">
-                Cost Control Sucker &amp; Nursery Bibit
+                Cost Control Sucker &amp; Storing Bibit
               </p>
             </div>
           </div>
@@ -437,7 +437,7 @@ export default function DashboardHeader({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               suppressHydrationWarning
-              placeholder="Cari modul bibit (sucker, nursery)..."
+              placeholder="Cari modul bibit (sucker, storing)..."
               className="w-full pl-9.5 pr-8 py-2 text-xs sm:text-sm bg-[#F8FAF9] border border-[#DDE5DF] rounded-xl text-[#17231B] placeholder-[#89938D] focus:outline-none focus:ring-2 focus:ring-[#16823B]/30 focus:border-[#16823B] transition-all"
             />
             {searchQuery && (
