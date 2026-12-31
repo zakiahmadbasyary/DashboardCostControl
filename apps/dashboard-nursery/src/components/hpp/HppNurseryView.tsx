@@ -77,7 +77,7 @@ export default function HppNurseryView() {
     setTimeout(() => {
       const el = document.getElementById("detail-drilldown-section");
       if (el) {
-        const yOffset = window.innerWidth < 640 ? -114 : -130;
+        const yOffset = window.innerWidth < 640 ? -114 : -132;
         const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
         window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
@@ -475,7 +475,7 @@ export default function HppNurseryView() {
 
       {/* Detail Lokasi Drilldown */}
       {selectedLokasiCode && (
-        <section id="detail-drilldown-section" className="pt-2 scroll-mt-28 sm:scroll-mt-32">
+        <section id="detail-drilldown-section" className="pt-2 scroll-mt-28 sm:scroll-mt-[132px]">
           <HppLocationDetailDrilldown
             lokasiCode={selectedLokasiCode}
             lokasiItems={selectedLokasiItems}

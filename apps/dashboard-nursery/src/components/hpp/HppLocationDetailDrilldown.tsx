@@ -216,7 +216,7 @@ export default function HppLocationDetailDrilldown({
       {/* ------------------------------------------------------------- */}
       {/* SECTION 11: DETAIL LOKASI HEADER CARD (Sticky / Freeze on Desktop, Normal on Mobile) */}
       {/* ------------------------------------------------------------- */}
-      <div className="sm:sticky sm:top-20 sm:z-30 sm:bg-[#F7F9F7] sm:py-2 sm:-my-2">
+      <div className="sm:sticky sm:top-[126px] sm:z-[25] sm:bg-[#F7F9F7] sm:py-2 sm:-mb-2">
         <div className="bg-white border border-[#DDE5DF] rounded-2xl overflow-hidden shadow-sm animate-in fade-in duration-200">
           {/* 1. Top Banner Header (Hijau) */}
           <div className="bg-[#16823B] px-4 py-3 sm:px-5 sm:py-3.5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">

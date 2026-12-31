@@ -80,7 +80,7 @@ export default function WipNurseryView() {
 
     const scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop;
     const elTop = el.getBoundingClientRect().top + scrollTop;
-    let offset = typeof window !== "undefined" && window.innerWidth < 640 ? 114 : 130;
+    let offset = typeof window !== "undefined" && window.innerWidth < 640 ? 114 : 132;
 
     if (id === "activity-detail-section") {
       const stickyLocEl = document.getElementById("location-detail-section");
@@ -411,9 +411,9 @@ export default function WipNurseryView() {
       {/* Location Detail Card Section */}
       <section
         id="location-detail-section"
-        className={`scroll-mt-28 sm:scroll-mt-32 ${
+        className={`scroll-mt-28 sm:scroll-mt-[132px] ${
           selectedLocation
-            ? "sm:sticky sm:top-[110px] sm:z-30 sm:bg-[#F7F9F7] sm:py-1 sm:-my-1"
+            ? "sm:sticky sm:top-[126px] sm:z-[25] sm:bg-[#F7F9F7] sm:py-1.5 sm:-mb-1.5"
             : ""
         }`}
       >
