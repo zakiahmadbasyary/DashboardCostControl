@@ -1,14 +1,17 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { MonthlyCumulativePoint } from "@/types/dashboard";
-import { TrendingUp } from "lucide-react";
+import { MonthOption, MonthlyCumulativePoint } from "@/types/dashboard";
+import { Calendar, TrendingUp } from "lucide-react";
 
 interface MonthlyCumulativeChartProps {
-  lokasi?: string | null;
-  umur?: number | null;
-  wilayah?: string | null;
   data: MonthlyCumulativePoint[];
+  availableMonths: MonthOption[];
+  selectedMonth: string;
+  selectedMonthLabel: string;
+  selectedLokasi?: string | null;
+  onSelectMonth?: (monthKey: string) => void;
+  onSelectLokasi?: (item: MonthlyCumulativePoint) => void;
   loading?: boolean;
 }
 
@@ -24,13 +27,16 @@ const formatJutaLabel = (val: number): string => {
 };
 
 export default function MonthlyCumulativeChart({
-  lokasi,
-  umur,
-  wilayah,
   data,
+  availableMonths,
+  selectedMonth,
+  selectedMonthLabel,
+  selectedLokasi,
+  onSelectMonth,
+  onSelectLokasi,
   loading,
 }: MonthlyCumulativeChartProps) {
-  const [hoveredMonth, setHoveredMonth] = useState<string | null>(null);
+  const [hoveredLokasi, setHoveredLokasi] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -38,7 +44,7 @@ export default function MonthlyCumulativeChart({
     item: MonthlyCumulativePoint,
     e: React.MouseEvent<HTMLDivElement>
   ) => {
-    setHoveredMonth(item.monthKey);
+    setHoveredLokasi(item.lokasi);
     if (!cardRef.current) return;
     const cardRect = cardRef.current.getBoundingClientRect();
     const targetRect = e.currentTarget.getBoundingClientRect();
@@ -49,13 +55,13 @@ export default function MonthlyCumulativeChart({
   };
 
   const hideTooltip = () => {
-    setHoveredMonth(null);
+    setHoveredLokasi(null);
     setTooltip(null);
   };
 
   const getTooltipStyle = (x: number, y: number) => {
     const cardWidth = cardRef.current?.clientWidth || 600;
-    const tooltipWidth = 235;
+    const tooltipWidth = 240;
     const halfWidth = tooltipWidth / 2;
     const padding = 14;
 
@@ -82,7 +88,7 @@ export default function MonthlyCumulativeChart({
       <div className="bg-white border border-[#DDE5DF] rounded-2xl p-6 shadow-xs h-[420px] flex flex-col justify-center items-center">
         <div className="w-8 h-8 border-3 border-[#16823B] border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-xs font-semibold text-[#5F6B63]">
-          Memuat grafik kenaikan kumulatif bulanan...
+          Memuat grafik cost kumulatif per lokasi...
         </p>
       </div>
     );
@@ -97,50 +103,60 @@ export default function MonthlyCumulativeChart({
       onMouseLeave={hideTooltip}
       className="relative bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-5"
     >
-      {/* Card Header */}
-      <div className="flex flex-wrap items-start justify-between gap-2 pb-3.5 border-b border-[#DDE5DF]">
-        <div className="flex items-center gap-2.5">
+      {/* Card Header + Filter Bulan */}
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#DDE5DF]">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="p-2 rounded-lg bg-[#16823B]/10 text-[#16823B] shrink-0">
             <TrendingUp className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-sm sm:text-base text-[#17231B]">
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-[#17231B] truncate">
               Kenaikan Cost Kumulatif per Bulan
             </h3>
-            <p className="text-xs text-[#5F6B63]">
-              Akumulasi kenaikan cost per Ha (Juta Rp) dari bulan ke bulan untuk lokasi terpilih.
+            <p className="text-xs text-[#5F6B63] truncate">
+              Akumulasi cost per Ha (Juta Rp) setiap lokasi hingga{" "}
+              <strong className="text-[#17231B]">
+                {selectedMonthLabel || "bulan terpilih"}
+              </strong>
+              .
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#2C3830]">
+        <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+          {availableMonths.length > 0 && (
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EAF3EC] border border-[#CBE0D1] text-[#16823B] whitespace-nowrap">
+              <Calendar className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[11px] font-bold">Bulan:</span>
+              <select
+                aria-label="Filter Bulan Grafik Kenaikan Cost Kumulatif"
+                value={selectedMonth}
+                onChange={(e) => onSelectMonth?.(e.target.value)}
+                className="bg-transparent text-xs font-extrabold text-[#17231B] focus:outline-none cursor-pointer pr-1"
+              >
+                {availableMonths.map((m) => (
+                  <option key={m.monthKey} value={m.monthKey}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#2C3830] whitespace-nowrap">
             Juta Rp / Ha
           </span>
-          {lokasi ? (
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAF3EC] border border-[#CBE0D1] text-[#16823B]">
-              {lokasi}
-              {wilayah ? ` • ${wilayah}` : ""}
-              {umur !== null && umur !== undefined ? ` • Umur ${umur} Bln` : ""}
-            </span>
-          ) : (
-            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F8FAF9] border border-[#DDE5DF] text-[#89938D]">
-              Belum ada lokasi dipilih
-            </span>
-          )}
         </div>
       </div>
 
-      {!lokasi || data.length === 0 ? (
+      {data.length === 0 ? (
         <div className="h-[290px] w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-[#DDE5DF] bg-[#F8FAF9] text-center px-4">
           <TrendingUp className="w-8 h-8 text-[#89938D] mb-2" />
           <p className="text-xs font-bold text-[#17231B]">
-            {lokasi
-              ? `Belum ada riwayat bulanan untuk lokasi ${lokasi}`
-              : "Pilih lokasi pada grafik Trend Cost per Lokasi"}
+            Belum ada data riwayat bulanan untuk ditampilkan
           </p>
           <p className="text-[11px] text-[#5F6B63] mt-1">
-            Data kenaikan bulanan diambil otomatis dari History Aktivitas per tanggal realisasi.
+            Unggah History Aktivitas WIP melalui Admin Panel untuk menampilkan perbandingan antar lokasi per bulan.
           </p>
         </div>
       ) : (
@@ -157,7 +173,7 @@ export default function MonthlyCumulativeChart({
               <div className="border-b border-dashed border-[#EAEFEF] w-full" />
             </div>
 
-            {/* Columns */}
+            {/* Columns per Lokasi */}
             <div
               style={{
                 gridTemplateColumns: `repeat(${data.length}, minmax(52px, 1fr))`,
@@ -165,7 +181,12 @@ export default function MonthlyCumulativeChart({
               className="grid gap-1.5 sm:gap-2.5 relative z-10 w-full"
             >
               {data.map((item) => {
-                const isHovered = hoveredMonth === item.monthKey;
+                const isSelected = Boolean(
+                  selectedLokasi &&
+                    item.lokasi.toLowerCase() === selectedLokasi.toLowerCase()
+                );
+                const isHovered =
+                  hoveredLokasi?.toLowerCase() === item.lokasi.toLowerCase();
                 const heightPct =
                   item.cumulativeCostHaJuta > 0
                     ? Math.max((item.cumulativeCostHaJuta / maxCumulativeJuta) * 100, 3)
@@ -173,22 +194,37 @@ export default function MonthlyCumulativeChart({
 
                 return (
                   <div
-                    key={item.monthKey}
+                    key={item.lokasi}
+                    onClick={() => onSelectLokasi?.(item)}
                     onMouseEnter={(e) => showTooltip(item, e)}
                     onMouseLeave={hideTooltip}
-                    className={`flex flex-col items-center transition-all rounded-t-lg pt-1 ${
-                      isHovered ? "bg-[#F8FAF9]" : ""
+                    className={`flex flex-col items-center cursor-pointer transition-all rounded-t-lg pt-1 ${
+                      isSelected
+                        ? "bg-[#EAF3EC]/70 ring-2 ring-[#16823B]/35"
+                        : isHovered
+                        ? "bg-[#F8FAF9]"
+                        : ""
                     }`}
                   >
                     {/* Area Batang Tunggal (Tinggi Tetap 240px seperti OPEX) */}
                     <div className="h-[240px] w-full flex flex-col items-center justify-end px-1">
-                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#17231B] tracking-tight select-none mb-1">
+                      <span
+                        className={`font-mono text-[10px] sm:text-[11px] font-semibold tracking-tight select-none mb-1 ${
+                          item.cumulativeCostHaJuta > 0
+                            ? "text-[#17231B]"
+                            : "text-[#89938D]"
+                        }`}
+                      >
                         {formatJutaLabel(item.cumulativeCostHaJuta)}
                       </span>
                       <div
                         style={{ height: `${heightPct}%` }}
                         className={`w-[72%] max-w-[68px] min-w-[28px] transition-all duration-300 ${
-                          isHovered ? "bg-[#126B30]" : "bg-[#16823B]"
+                          isSelected
+                            ? "bg-[#16823B]"
+                            : isHovered
+                            ? "bg-[#126B30]"
+                            : "bg-[#16823B]/85"
                         }`}
                       />
                     </div>
@@ -196,16 +232,16 @@ export default function MonthlyCumulativeChart({
                     {/* Garis Dasar Hitam Solid */}
                     <div className="w-full border-b-2 border-[#17231B]" />
 
-                    {/* Label Bulan di Bawah Garis */}
+                    {/* Label Lokasi di Bawah Garis */}
                     <div className="pt-2 pb-1 text-center w-full px-1">
                       <span
                         className={`text-[10px] sm:text-xs block select-none truncate ${
-                          isHovered
-                            ? "font-bold text-[#16823B]"
+                          isSelected
+                            ? "font-extrabold text-[#16823B]"
                             : "font-semibold text-[#5F6B63]"
                         }`}
                       >
-                        {item.label}
+                        {item.lokasi}
                       </span>
                     </div>
                   </div>
@@ -225,14 +261,25 @@ export default function MonthlyCumulativeChart({
           return (
             <div
               style={{ left, top }}
-              className="absolute -translate-x-1/2 -translate-y-full z-50 pointer-events-none transition-all duration-150 bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs min-w-[230px]"
+              className="absolute -translate-x-1/2 -translate-y-full z-50 pointer-events-none transition-all duration-150 bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs min-w-[240px]"
             >
-              <div className="font-bold text-[#17231B] pb-2 mb-2 border-b border-[#DDE5DF] flex items-center justify-between">
-                <span>Periode Bulan:</span>
-                <strong className="text-[#16823B] font-extrabold">{item.label}</strong>
+              <div className="font-bold text-[#17231B] pb-2 mb-2 border-b border-[#DDE5DF] flex items-center justify-between gap-2">
+                <span>
+                  Lokasi:{" "}
+                  <strong className="text-[#16823B] font-extrabold">{item.lokasi}</strong>
+                </span>
+                <span className="text-[10px] bg-[#EAF3EC] text-[#16823B] border border-[#CBE0D1] px-2 py-0.5 rounded-full font-bold">
+                  s.d. {selectedMonthLabel || item.label}
+                </span>
               </div>
 
               <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#5F6B63]">Wilayah / Luas:</span>
+                  <span className="font-semibold text-[#17231B]">
+                    {item.wilayah || "-"} • {item.luas.toLocaleString("id-ID")} Ha
+                  </span>
+                </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[#5F6B63]">Kumulatif / Ha:</span>
                   <span className="font-mono font-extrabold text-[#16823B]">
@@ -246,11 +293,17 @@ export default function MonthlyCumulativeChart({
                   </span>
                 </div>
                 <div className="pt-1.5 border-t border-[#EAEFEB] flex items-center justify-between gap-3">
-                  <span className="text-[#5F6B63]">Tambahan Bulan Ini:</span>
+                  <span className="text-[#5F6B63]">
+                    Tambahan ({selectedMonthLabel || item.label}):
+                  </span>
                   <span className="font-mono text-[#16823B] font-bold">
                     +Rp {item.monthlyCostHa.toLocaleString("id-ID")}/Ha
                   </span>
                 </div>
+              </div>
+
+              <div className="mt-2 pt-2 border-t border-[#EAEFEB] text-[10px] text-[#16823B] font-semibold text-center">
+                Klik bar untuk pilih &amp; lihat detail lokasi
               </div>
 
               <div

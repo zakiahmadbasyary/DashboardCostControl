@@ -28,7 +28,19 @@ export interface LocationTrendPoint {
   costHaJuta: number;
 }
 
+export interface MonthOption {
+  monthKey: string;
+  label: string;
+}
+
 export interface MonthlyCumulativePoint {
+  lokasi: string;
+  wilayah: string;
+  umur: number;
+  luas: number;
+  status: string;
+  jenisBibit: string;
+  kelasBibit: string;
   monthKey: string;
   label: string;
   monthlyCost: number;
@@ -37,6 +49,13 @@ export interface MonthlyCumulativePoint {
   cumulativeCost: number;
   cumulativeCostHa: number;
   cumulativeCostHaJuta: number;
+}
+
+export interface MonthlyLocationTrendResponse {
+  availableMonths: MonthOption[];
+  selectedMonth: string;
+  selectedMonthLabel: string;
+  locations: MonthlyCumulativePoint[];
 }
 
 export interface LocationData {

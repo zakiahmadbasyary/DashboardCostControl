@@ -95,26 +95,26 @@ export default function LocationCostTrendChart({
       className="relative bg-white border border-[#DDE5DF] rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-5"
     >
       {/* Card Header */}
-      <div className="flex flex-wrap items-start justify-between gap-2 pb-3.5 border-b border-[#DDE5DF]">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#DDE5DF]">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="p-2 rounded-lg bg-[#16823B]/10 text-[#16823B] shrink-0">
             <BarChart3 className="w-4 h-4" />
           </div>
-          <div>
-            <h3 className="font-bold text-sm sm:text-base text-[#17231B]">
+          <div className="min-w-0">
+            <h3 className="font-bold text-sm sm:text-base text-[#17231B] truncate">
               Trend Cost per Lokasi (Umur Saat Ini)
             </h3>
-            <p className="text-xs text-[#5F6B63]">
+            <p className="text-xs text-[#5F6B63] truncate">
               Cost per Ha (Juta Rp) setiap lokasi pada umur berjalannya. Klik bar untuk pilih lokasi.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#2C3830]">
+        <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-[#F8FAF9] border border-[#DDE5DF] text-[#2C3830] whitespace-nowrap">
             Juta Rp / Ha
           </span>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAF3EC] border border-[#CBE0D1] text-[#16823B]">
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EAF3EC] border border-[#CBE0D1] text-[#16823B] whitespace-nowrap">
             {data.length} Lokasi
           </span>
         </div>

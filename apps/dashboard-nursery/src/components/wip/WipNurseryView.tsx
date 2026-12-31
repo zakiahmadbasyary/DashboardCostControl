@@ -13,6 +13,7 @@ import {
   DashboardFilter,
   LocationFilter,
   LocationTrendPoint,
+  MonthOption,
   MonthlyCumulativePoint,
   LocationData,
   GroupCostData,
@@ -38,6 +39,10 @@ export default function WipNurseryView() {
   });
 
   const [trendData, setTrendData] = useState<LocationTrendPoint[]>([]);
+  const [availableMonths, setAvailableMonths] = useState<MonthOption[]>([]);
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
+  const [activeMonth, setActiveMonth] = useState<string>("");
+  const [selectedMonthLabel, setSelectedMonthLabel] = useState<string>("");
   const [monthlyTrend, setMonthlyTrend] = useState<MonthlyCumulativePoint[]>([]);
   const [loadingMonthlyTrend, setLoadingMonthlyTrend] = useState<boolean>(false);
 
@@ -177,20 +182,18 @@ export default function WipNurseryView() {
     [handleSelectGroupCost]
   );
 
-  // Fetch Grafik 2 (Kenaikan Kumulatif per Bulan) setiap kali lokasi terpilih atau groupCost berubah
+  // Fetch Grafik 2 (Kenaikan Kumulatif per Lokasi hingga bulan terpilih)
   useEffect(() => {
-    const targetLokasi = selectedLocation?.lokasi;
-    if (!targetLokasi) {
-      setMonthlyTrend([]);
-      return;
-    }
-
     let isMounted = true;
     setLoadingMonthlyTrend(true);
     dashboardService
-      .getMonthlyCumulativeTrend(targetLokasi, globalFilters.groupCost)
+      .getMonthlyCumulativeTrend(globalFilters, selectedMonth || undefined)
       .then((res) => {
-        if (isMounted) setMonthlyTrend(res);
+        if (!isMounted) return;
+        setAvailableMonths(res.availableMonths);
+        setActiveMonth(res.selectedMonth);
+        setSelectedMonthLabel(res.selectedMonthLabel);
+        setMonthlyTrend(res.locations);
       })
       .finally(() => {
         if (isMounted) setLoadingMonthlyTrend(false);
@@ -199,9 +202,9 @@ export default function WipNurseryView() {
     return () => {
       isMounted = false;
     };
-  }, [selectedLocation?.lokasi, globalFilters.groupCost]);
+  }, [globalFilters, selectedMonth]);
 
-  // Handler klik bar pada Grafik 1 -> update Grafik 2 + sinkronkan seluruh drill-down lokasi
+  // Handler klik bar pada Grafik 1 -> sinkronkan seluruh drill-down lokasi
   const handleSelectLokasiFromTrend = useCallback(
     (point: LocationTrendPoint) => {
       const existing = locations.find(
@@ -222,6 +225,35 @@ export default function WipNurseryView() {
         groupCost: globalFilters.groupCost,
         cost: point.totalCost,
         costHa: point.costHa,
+        luas: point.luas,
+        status: point.status,
+      };
+      handleSelectLocation(fallbackLoc, false);
+    },
+    [locations, globalFilters.groupCost, handleSelectLocation]
+  );
+
+  // Handler klik bar pada Grafik 2 -> sinkronkan juga dengan seluruh drill-down lokasi
+  const handleSelectLokasiFromMonthly = useCallback(
+    (point: MonthlyCumulativePoint) => {
+      const existing = locations.find(
+        (l) => l.lokasi.toLowerCase() === point.lokasi.toLowerCase()
+      );
+      if (existing) {
+        handleSelectLocation(existing, false);
+        return;
+      }
+
+      const fallbackLoc: LocationData = {
+        idLokasi: `LOC-${point.lokasi}`,
+        lokasi: point.lokasi,
+        wilayah: point.wilayah,
+        umur: point.umur,
+        kelas: point.kelasBibit,
+        jenisBibit: point.jenisBibit,
+        groupCost: globalFilters.groupCost,
+        cost: point.cumulativeCost,
+        costHa: point.cumulativeCostHa,
         luas: point.luas,
         status: point.status,
       };
@@ -347,17 +379,20 @@ export default function WipNurseryView() {
         <GlobalFilters initialFilters={globalFilters} onApplyFilters={setGlobalFilters} />
       </section>
 
-      {/* 2 Grafik Berdampingan: Cost per Lokasi (Kiri) + Kenaikan Kumulatif Bulanan (Kanan) */}
+      {/* 2 Grafik Berdampingan: Cost per Lokasi (Kiri) + Kenaikan Kumulatif per Bulan semua Lokasi (Kanan) */}
       <section className="relative z-0 isolate">
         <TrendCard
           locationTrends={trendData}
           loadingLocationsTrend={loadingTrend}
           selectedLokasi={selectedLocation?.lokasi}
-          selectedUmur={selectedLocation?.umur}
-          selectedWilayah={selectedLocation?.wilayah}
-          monthlyTrend={monthlyTrend}
+          availableMonths={availableMonths}
+          selectedMonth={activeMonth || selectedMonth}
+          selectedMonthLabel={selectedMonthLabel}
+          monthlyLocations={monthlyTrend}
           loadingMonthlyTrend={loadingMonthlyTrend}
+          onSelectMonth={setSelectedMonth}
           onSelectLokasi={handleSelectLokasiFromTrend}
+          onSelectLokasiFromMonthly={handleSelectLokasiFromMonthly}
         />
       </section>
 

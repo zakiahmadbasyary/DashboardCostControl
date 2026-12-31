@@ -2,28 +2,38 @@
 
 import LocationCostTrendChart from "@/components/wip/LocationCostTrendChart";
 import MonthlyCumulativeChart from "@/components/wip/MonthlyCumulativeChart";
-import { LocationTrendPoint, MonthlyCumulativePoint } from "@/types/dashboard";
+import {
+  LocationTrendPoint,
+  MonthOption,
+  MonthlyCumulativePoint,
+} from "@/types/dashboard";
 
 interface TrendCardProps {
   locationTrends: LocationTrendPoint[];
   loadingLocationsTrend?: boolean;
   selectedLokasi?: string | null;
-  selectedUmur?: number | null;
-  selectedWilayah?: string | null;
-  monthlyTrend: MonthlyCumulativePoint[];
+  availableMonths: MonthOption[];
+  selectedMonth: string;
+  selectedMonthLabel: string;
+  monthlyLocations: MonthlyCumulativePoint[];
   loadingMonthlyTrend?: boolean;
+  onSelectMonth?: (monthKey: string) => void;
   onSelectLokasi?: (item: LocationTrendPoint) => void;
+  onSelectLokasiFromMonthly?: (item: MonthlyCumulativePoint) => void;
 }
 
 export default function TrendCard({
   locationTrends,
   loadingLocationsTrend,
   selectedLokasi,
-  selectedUmur,
-  selectedWilayah,
-  monthlyTrend,
+  availableMonths,
+  selectedMonth,
+  selectedMonthLabel,
+  monthlyLocations,
   loadingMonthlyTrend,
+  onSelectMonth,
   onSelectLokasi,
+  onSelectLokasiFromMonthly,
 }: TrendCardProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -35,12 +45,15 @@ export default function TrendCard({
         loading={loadingLocationsTrend}
       />
 
-      {/* Grafik 2: Kenaikan Cost Kumulatif per Bulan (1 lokasi terpilih) */}
+      {/* Grafik 2: Kenaikan Cost Kumulatif per Bulan (semua lokasi pada bulan terpilih) */}
       <MonthlyCumulativeChart
-        lokasi={selectedLokasi}
-        umur={selectedUmur}
-        wilayah={selectedWilayah}
-        data={monthlyTrend}
+        data={monthlyLocations}
+        availableMonths={availableMonths}
+        selectedMonth={selectedMonth}
+        selectedMonthLabel={selectedMonthLabel}
+        selectedLokasi={selectedLokasi}
+        onSelectMonth={onSelectMonth}
+        onSelectLokasi={onSelectLokasiFromMonthly}
         loading={loadingMonthlyTrend}
       />
     </div>
