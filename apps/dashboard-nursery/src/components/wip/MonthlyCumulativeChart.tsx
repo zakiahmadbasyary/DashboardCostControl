@@ -17,8 +17,9 @@ interface MonthlyCumulativeChartProps {
 
 interface TooltipState {
   item: MonthlyCumulativePoint;
-  x: number;
-  y: number;
+  colCenter: number;
+  barHalfW: number;
+  barAreaTop: number;
 }
 
 const formatJutaLabel = (val: number): string => {
@@ -48,10 +49,11 @@ export default function MonthlyCumulativeChart({
     if (!cardRef.current) return;
     const cardRect = cardRef.current.getBoundingClientRect();
     const targetRect = e.currentTarget.getBoundingClientRect();
-    const centerX = targetRect.left - cardRect.left + targetRect.width / 2;
-    const topY = targetRect.top - cardRect.top;
+    const colCenter = targetRect.left - cardRect.left + targetRect.width / 2;
+    const barHalfW = Math.min(targetRect.width * 0.72, 68) / 2;
+    const barAreaTop = targetRect.top - cardRect.top;
 
-    setTooltip({ item, x: centerX, y: topY });
+    setTooltip({ item, colCenter, barHalfW, barAreaTop });
   };
 
   const hideTooltip = () => {
@@ -59,28 +61,34 @@ export default function MonthlyCumulativeChart({
     setTooltip(null);
   };
 
-  const getTooltipStyle = (x: number, y: number) => {
+  const getTooltipStyle = (colCenter: number, barHalfW: number, barAreaTop: number) => {
     const cardWidth = cardRef.current?.clientWidth || 600;
-    const tooltipWidth = 240;
-    const halfWidth = tooltipWidth / 2;
-    const padding = 14;
+    const cardHeight = cardRef.current?.clientHeight || 410;
+    const tooltipWidth = 242;
+    const tooltipHeight = 180;
+    const gap = 10;
+    const padding = 12;
 
-    let clampedX = x;
-    let arrowOffset = 0;
+    const rightCandidate = colCenter + barHalfW + gap;
+    const leftCandidate = colCenter - barHalfW - gap - tooltipWidth;
 
-    if (x - halfWidth < padding) {
-      clampedX = halfWidth + padding;
-      arrowOffset = x - clampedX;
-    } else if (x + halfWidth > cardWidth - padding) {
-      clampedX = cardWidth - halfWidth - padding;
-      arrowOffset = x - clampedX;
+    let left = rightCandidate;
+    let side: "right" | "left" = "right";
+
+    if (rightCandidate + tooltipWidth > cardWidth - padding) {
+      if (leftCandidate >= padding) {
+        left = leftCandidate;
+        side = "left";
+      } else {
+        left = Math.max(padding, cardWidth - tooltipWidth - padding);
+      }
     }
 
-    return {
-      left: `${clampedX}px`,
-      top: `${Math.max(y - 10, 10)}px`,
-      arrowOffset,
-    };
+    const minTop = Math.max(82, barAreaTop + 8);
+    const maxTop = Math.max(minTop, cardHeight - tooltipHeight - 16);
+    const top = Math.min(barAreaTop + 44, maxTop);
+
+    return { left: `${left}px`, top: `${top}px`, side };
   };
 
   if (loading) {
@@ -252,16 +260,20 @@ export default function MonthlyCumulativeChart({
         </div>
       )}
 
-      {/* Floating Tooltip */}
+      {/* Floating Tooltip (di samping bar, tetap di dalam card agar tidak tertutup Filter Utama) */}
       {tooltip &&
         (() => {
-          const { left, top, arrowOffset } = getTooltipStyle(tooltip.x, tooltip.y);
+          const { left, top, side } = getTooltipStyle(
+            tooltip.colCenter,
+            tooltip.barHalfW,
+            tooltip.barAreaTop
+          );
           const item = tooltip.item;
 
           return (
             <div
               style={{ left, top }}
-              className="absolute -translate-x-1/2 -translate-y-full z-50 pointer-events-none transition-all duration-150 bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs min-w-[240px]"
+              className="absolute z-50 pointer-events-none transition-all duration-150 bg-white border border-[#DDE5DF] rounded-xl p-3.5 shadow-xl text-xs w-[242px]"
             >
               <div className="font-bold text-[#17231B] pb-2 mb-2 border-b border-[#DDE5DF] flex items-center justify-between gap-2">
                 <span>
@@ -307,8 +319,11 @@ export default function MonthlyCumulativeChart({
               </div>
 
               <div
-                style={{ left: `calc(50% + ${arrowOffset}px)` }}
-                className="absolute top-full -mt-1 -translate-x-1/2 w-2.5 h-2.5 bg-white border-b border-r border-[#DDE5DF] rotate-45"
+                className={`hidden sm:block absolute top-10 w-2.5 h-2.5 bg-white rotate-45 ${
+                  side === "right"
+                    ? "-left-1.5 border-b border-l border-[#DDE5DF]"
+                    : "-right-1.5 border-t border-r border-[#DDE5DF]"
+                }`}
               />
             </div>
           );
