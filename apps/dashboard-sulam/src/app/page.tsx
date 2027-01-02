@@ -57,6 +57,7 @@ export default function DashboardSulamPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [loadingWilayah, setLoadingWilayah] = useState<boolean>(true);
   const [selectedLocation, setSelectedLocation] = useState<{ wilayah: string; lokasi: string } | null>(null);
+  const manualMonthSelectedRef = useRef<boolean>(false);
 
   // Refs & State untuk Smooth Scroll interaktif setelah data berhasil dimuat
   const locationChartRef = useRef<HTMLDivElement>(null);
@@ -109,12 +110,16 @@ export default function DashboardSulamPage() {
       const res = await fetch(`/api/sulam/antar-pg?year=${selectedYear}&pg=${selectedTablePg}`);
       const data = await res.json();
       if (data.success) {
+        if (data.availableYears && data.availableYears.length > 0) {
+          setAvailableYears(data.availableYears);
+          if (!data.availableYears.includes(selectedYear)) {
+            setSelectedYear(data.availableYears[0]);
+            return;
+          }
+        }
         setPgChartData(data.chartData || []);
         setPgSummaryRows(data.summaryTable || []);
         setPgTableTotal(data.tableTotal || null);
-        if (data.availableYears && data.availableYears.length > 0) {
-          setAvailableYears(data.availableYears);
-        }
       }
     } catch (e) {
       console.error("Gagal memuat data Antar PG:", e);
@@ -138,13 +143,25 @@ export default function DashboardSulamPage() {
       const res = await fetch(`/api/sulam/antar-wilayah?${params.toString()}`);
       const data = await res.json();
       if (data.success) {
-        setWilayahData(data);
         if (data.availableYears && data.availableYears.length > 0) {
           setAvailableYears(data.availableYears);
+          if (!data.availableYears.includes(selectedYear)) {
+            setSelectedYear(data.availableYears[0]);
+            return;
+          }
         }
         if (data.monthsWithData) {
           setMonthsWithData(data.monthsWithData);
+          if (
+            !manualMonthSelectedRef.current &&
+            data.monthsWithData.length > 0 &&
+            !data.monthsWithData.includes(selectedMonth)
+          ) {
+            setSelectedMonth(data.monthsWithData[0]);
+            return;
+          }
         }
+        setWilayahData(data);
       }
     } catch (e) {
       console.error("Gagal memuat data Antar Wilayah:", e);
@@ -199,6 +216,7 @@ export default function DashboardSulamPage() {
                 selectedYear={selectedYear}
                 availableYears={availableYears}
                 onYearChange={(year) => {
+                  manualMonthSelectedRef.current = false;
                   setSelectedYear(year);
                 }}
                 onRefresh={fetchPgData}
@@ -234,6 +252,7 @@ export default function DashboardSulamPage() {
               <WilayahMainFilters
                 selectedMonth={selectedMonth}
                 onMonthChange={(m) => {
+                  manualMonthSelectedRef.current = true;
                   setSelectedMonth(m);
                   setCurrentPage(1);
                 }}
@@ -241,6 +260,7 @@ export default function DashboardSulamPage() {
                 selectedYear={selectedYear}
                 availableYears={availableYears}
                 onYearChange={(year) => {
+                  manualMonthSelectedRef.current = false;
                   setSelectedYear(year);
                   setCurrentPage(1);
                 }}
